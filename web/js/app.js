@@ -12,11 +12,7 @@ const $ = (sel) => document.querySelector(sel);
 // resta collegato fino a scadenza o revoca. PC e cellulare con le stesse credenziali Garmin
 // condividono gli stessi dati (infortuni, obiettivi, tabelle, allenamenti).
 const SESSION_STORE = "myptai_session";
-// Sottotitolo ufficiale dell'onboarding (copy marketing MyPTAI)
-const ONBOARDING_SUB = "Il primo Coach AI che ascolta il tuo corpo in qualsiasi momento. " +
-  "Unisci i dati del tuo Garmin all'Intelligenza Artificiale: adatta ogni sessione " +
-  "di allenamento al tuo stato di forma per prevenire gli infortuni e " +
-  "massimizzare i tuoi progressi.";
+const ONBOARDING_SUB = "Parti dai dati del tuo Garmin, adatta la seduta a come stai e portala al polso.";
 let SESSION = null;
 try { SESSION = JSON.parse(localStorage.getItem(SESSION_STORE) || "null"); } catch { SESSION = null; }
 let _unlocked = false;
@@ -58,7 +54,7 @@ function openAccountModal() {
   const vo2El = $("#acct-active-vo2");
   if (nameEl) nameEl.textContent = uname;
   if (mailEl) mailEl.textContent = email || "—";
-  if (vo2El) vo2El.textContent = _lastSummary?.progressi?.vo2max?.attuale ?? "—";
+  if (vo2El) vo2El.textContent = _lastSummary?.garmin_vo2max ?? "—";
   // Lista account salvati (switch in 1 tap, mai l'account attivo due volte)
   const listEl = $("#acct-list");
   const list = loadAccounts();
@@ -182,13 +178,26 @@ function hideLogin() {
   _unlocked = true;
   $("#login-screen").classList.add("hidden");
 }
+$("#reveal").addEventListener("click", () => {
+  const input = $("#login-password");
+  input.type = input.type === "password" ? "text" : "password";
+  $("#reveal").textContent = input.type === "password" ? "Mostra" : "Nascondi";
+});
+for (const el of [$("#login-email"), $("#login-password")]) {
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) $("#login-btn").click();
+  });
+}
 $("#login-btn").addEventListener("click", async () => {
+  if (!$("#login-email").reportValidity() || !$("#login-password").reportValidity()) return;
+  $("#login-password").type = "password";
+  $("#reveal").textContent = "Mostra";
   const email = $("#login-email").value.trim();
   const pass = $("#login-password").value;
   if (!email || !pass) { showLogin("❌ Inserisci email e password Garmin"); return; }
   const btn = $("#login-btn");
   btn.disabled = true;
-  btn.textContent = "⏳ Accesso in corso...";
+  btn.textContent = "Accesso in corso…";
   try {
     // /api/auth è l'endpoint pubblico di onboarding (non richiede token)
     const res = await fetch("/api/auth", {
@@ -220,7 +229,7 @@ $("#login-btn").addEventListener("click", async () => {
     return;
   } catch (err) {
     btn.disabled = false;
-    btn.textContent = "🚀 Inizia Coaching";
+    btn.textContent = "Accedi";
     clearLockTimer();
     showLogin("❌ " + (err.message || "Credenziali non valide"));
   }
@@ -250,7 +259,7 @@ function startLockCountdown(seconds, message = "⏳ Troppi tentativi errati. Rip
       clearLockTimer();
       err.classList.remove("amber");
       btn.disabled = false;
-      btn.textContent = "🚀 Inizia Coaching";
+      btn.textContent = "Accedi";
       showLogin("");
     }
   };
@@ -551,15 +560,31 @@ async function api(path, opts = {}) {
 }
 
 /* ============================ TABS ============================ */
-document.querySelectorAll(".nav-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    btn.classList.add("active");
-    $(`#tab-${btn.dataset.tab}`).classList.add("active");
-    // alla apertura ricarica i dati live (obiettivo / tabella / sezione allenamento)
-    if (btn.dataset.tab === "workout") { loadWorkoutSection(); loadGoals(); loadTable(); }
-  });
+const tabs = [...document.querySelectorAll(".nav-btn")];
+function activateTab(name, refresh = true) {
+  const selected = tabs.find(b => b.dataset.tab === name) || tabs[0];
+  for (const b of tabs) {
+    b.classList.toggle("active", b === selected);
+    if (b === selected) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+    document.getElementById("tab-" + b.dataset.tab).classList.toggle("active", b === selected);
+  }
+  window.scrollTo(0, 0);
+  if (refresh && selected.dataset.tab === "workout" && _unlocked && $("#privacy-modal").classList.contains("hidden")) {
+    loadWorkoutSection();
+    loadTable();
+  }
+}
+function goToTab(name) {
+  if (location.hash !== "#" + name) history.pushState(null, "", "#" + name);
+  activateTab(name);
+}
+tabs.forEach(b => b.addEventListener("click", () => goToTab(b.dataset.tab)));
+window.addEventListener("hashchange", () => activateTab(location.hash.slice(1)));
+$("#open-session").addEventListener("click", () => {
+  if ($("#open-session").dataset.review === "true") {
+    $("#home-post-run-container").scrollIntoView({block: "start"});
+  } else goToTab("workout");
 });
 
 /* ============================ READINESS ============================ */
@@ -611,15 +636,19 @@ function renderReadinessOverview(d) {
   const provisional = hasScore && d.readiness_estimated;
   $("#readiness-hero").dataset.level = hasScore && isToday && level && !provisional
     ? d.readiness_level.toLowerCase() : "";
-  $("#readiness-gauge").style.setProperty("--gauge-progress", `${hasScore ? Math.min(100, Math.max(0, score)) : 0}%`);
+  const ring = $("#readiness-gauge .meter");
+  ring.setAttribute("stroke-dasharray", String(hasScore ? Math.min(100, Math.max(0, score)) : 0) + " 100");
+  ring.style.visibility = hasScore && score > 0 ? "visible" : "hidden";
   $("#readiness-ring-score").textContent = metricValue(score);
   $("#readiness-ring-verdict").textContent = provisional ? "Readiness provvisoria"
     : hasScore && level ? `Readiness ${level.toLowerCase()}` : "Punteggio non disponibile";
   $("#garmin-training-readiness").textContent = metricValue(d.garmin_training_readiness, "/100");
 
+  $(".readiness-garmin-score").hidden = !Number.isFinite(d.garmin_training_readiness);
   const quality = $("#readiness-quality");
   const notices = [];
-  if (hasDate && !isToday) notices.push("Dati di una giornata precedente");
+  if (hasScore && !isToday) notices.push(hasDate ? "Dati non di oggi" : "Data non disponibile");
+  if (provisional) notices.push("Stima su dati parziali");
   quality.textContent = notices.join(" · ");
   quality.hidden = notices.length === 0;
 
@@ -651,21 +680,23 @@ function renderMetricsGrid(d) {
   let hrvDetail = d.hrv_calibrating ? "HRV in calibrazione" : "";
   if (!d.hrv_calibrating && Number.isFinite(balancedLow) && Number.isFinite(balancedUpper)) {
     hrvDetail = `Fascia ${metricValue(balancedLow)}–${metricValue(balancedUpper, " ms")}`;
+    if (Number.isFinite(b.hrv_weekly) && b.hrv_weekly < balancedLow) hrvDetail += " · Media sotto fascia";
     if (b.hrv_weekly > balancedUpper) hrvDetail += " · Media sopra fascia";
   }
   const reference = d.rhr_reference || {};
   const rhrDetail = Number.isFinite(reference.baseline_bpm)
     ? "Riferimento " + metricValue(reference.baseline_bpm, " bpm")
     : Number.isFinite(reference.min_days) ? `Calibrazione ${reference.days}/${reference.min_days} giorni` : "";
+  const icons = ['<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11ZM17 3v6m-3-3h6"/></svg>', '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>', '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8Z"/></svg>', '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 6-7 10-10 13Z"/></svg>'];
   const tiles = [
     ["Sonno", formatSleepMinutes(sleepMinutes), "Punteggio " + metricValue(b.sleep_score, "/100")],
     ["HRV notturna", metricValue(b.hrv_last_night, " ms"), "Media 7 giorni " + metricValue(b.hrv_weekly, " ms"), hrvDetail],
     ["Body Battery", metricValue(b.body_battery_attuale, "/100"), "Picco " + metricValue(b.body_battery_picco, "/100")],
     ["FC a riposo", metricValue(b.rhr, " bpm"), rhrDetail],
   ];
-  $("#metrics-grid").innerHTML = tiles.map(([name, value, ...details]) => `
-    <div class="metric-tile"><dt class="mt-name">${name}</dt>
-      <dd class="mt-value">${value}${details.filter(Boolean).map(detail => `<small class="mt-detail">${detail}</small>`).join("")}</dd>
+  $("#metrics-grid").innerHTML = tiles.map(([name, value, ...details], i) => `
+    <div class="metric-tile"><dt class="mt-name">${icons[i]}${name}</dt>
+      <dd class="mt-value">${value}${details.filter(Boolean).map(detail => `<small class="mt-detail">${esc(detail)}</small>`).join("")}</dd>
     </div>`).join("");
 
   const sleepCount = b.sonno_7n_notti;
@@ -766,22 +797,25 @@ function renderPostRunCard(st) {
   const garminUsed = !!(st.garmin_workout_used || act.garmin_workout_used
     || act.workout_id || act.workoutId);
   const fb = st.post_run_feedback || {};
-  // Voto d'Accuratezza (v73): tag "🎯 {voto}" — voto REALE calcolato dal
-  // backend (es. "🎯 89% OTTIMA") se presente; nel caso di esecuzione perfetta
-  // o di feedback non disponibile viene mostrato il tag "🎯 100% PERFETTA".
-  const score = fb.accuracy_score ? "🎯 " + fb.accuracy_score : "🎯 100% PERFETTA";
-  // Nota Fisiologica del Coach AI: reale dal backend se presente, altrimenti
-  // la nota standard di coaching per la Corsa di Scioglimento guidata Z2.
-  const note = fb.coach_note || "Ottima esecuzione della Corsa di Scioglimento guidata al polso dal tuo Garmin Watch. La gestione dei battiti in Z2 ha favorito il recupero muscolare.";
+  // Mostra il confronto solo se è disponibile almeno una coppia di dati reali.
+  const real = fb.dettagli || {};
+  const comparable = [
+    ["distanza_prescritta_m", "distanza_eseguita_m"],
+    ["tempo_prescritto_s", "tempo_eseguito_s"],
+    ["ritmo_prescritto_sec_km", "ritmo_eseguito_sec_km"],
+    ["hr_prescritta", "hr_eseguita"]
+  ].some(keys => keys.every(k => Number.isFinite(real[k]) && real[k] > 0));
+  const score = comparable && fb.accuracy_score;
+  const note = comparable && fb.coach_note;
   let h = `<div class="post-run-card">`;
   if (garminUsed) {
     h += `<div class="badge-garmin">⌚️ ALLENAMENTO GARMIN ESEGUITO DALL'OROLOGIO</div>`;
   }
-  h += `<div class="post-run-title">🏆 Resoconto &amp; Feedback Post-Corsa</div>`;
-  h += `<div class="post-run-score">${esc(score)}</div>`;
+  h += `<div class="post-run-title">Riepilogo della corsa</div>`;
+  if (score) h += `<div class="post-run-score">${esc(score)}</div>`;
   h += `<div class="post-run-grid">
     <div><b>Distanza Reale</b><span>${esc(dist != null ? Number(dist).toFixed(1) : "—")} km</span></div>
-    <div><b>Tempo Reale</b><span>${esc(fmtDurClock(dur))}</span></div>
+    <div><b>Tempo Reale</b><span>${dur ? esc(fmtDurClock(dur)) : "—"}</span></div>
     <div><b>Passo Medio</b><span>${esc(pace)}</span></div>
     <div><b>FC Media</b><span>${esc(hr != null ? hr + " bpm" : "—")}</span></div>
   </div>`;
@@ -805,7 +839,8 @@ function renderPostRunCard(st) {
     });
     h += `</details>`;
   }
-  h += `<p class="hint">${esc(note)}</p></div>`;
+  if (note) h += `<p class="hint">${esc(note)}</p>`;
+  h += "</div>";
   el.innerHTML = h;
   // VISIBILITÀ FORZATA (v74): rimozione attributo hidden + display block
   el.removeAttribute("hidden");
@@ -813,97 +848,63 @@ function renderPostRunCard(st) {
   el.hidden = false;
 }
 
-async function renderHomeWorkoutCard() {
-  const body = $("#home-workout-body"), btn = $("#btn-sync-home"), tag = $("#home-workout-tag");
-  try {
-    const d = await api("/api/workouts/latest");
-    const w = d.workout;
-    // STATO "ALLENAMENTO ESEGUITO" (v72): attività di corsa completata OGGI.
-    // Rilevazione GARANTITA: flag da /api/readiness (_lastSummary) OPPURE da
-    // /api/workouts/latest (d.workout_completed) -> fusione in un unico summary
-    // con i dati reali d'esecuzione (distanza km, tempo, passo, FC, flag orologio).
-    const st = window._lastSummary || {};
-    const st2 = Object.assign({}, st);
-    if (d && d.workout_completed === true) {
-      st2.workout_completed = true;
-      if (st2.distanza_km == null) st2.distanza_km = d.distanza_km;
-      if (st2.durata_s == null) st2.durata_s = d.durata_s;
-      if (!st2.passo_medio) st2.passo_medio = d.passo_medio;
-      if (st2.hr_medio == null) st2.hr_medio = d.hr_medio;
-      if (!st2.garmin_workout_used) st2.garmin_workout_used = d.garmin_workout_used;
-      if (!st2.post_run_feedback) st2.post_run_feedback = d.post_run_feedback;
-    }
-    const completed = st.workout_completed === true
-      || (d && d.workout_completed === true)
-      // v75: GARANZIA TOTALE — anche se i flag mancassero, se l'attività più
-      // recente è OGGI la card 🏆 Resoconto & Feedback viene comunque popolata.
-      || (!!((st.attivita_recenti || [])[0] || {}).data
-          && String(((st.attivita_recenti || [])[0] || {}).data).slice(0, 10) === todayLocal());
-    if (!w || !(w.fasi || []).length) {
-      if (completed) {
-        body.innerHTML = `<div class="workout-day-name">✅ ALLENAMENTO ESEGUITO</div>`
-          + `<p class="hint">Dati reali registrati oggi da Garmin Connect</p>`;
-        tag.textContent = "COMPLETATO";
-        renderPostRunCard(st2);
-        return;
-      }
-      body.innerHTML = `<p class="hint">📋 Nessun allenamento pianificato: usa il Generatore nella sezione Allenamento.</p>`
-        + `<div class="adaptive-mode-badge">⚡️ MODALITÀ ADATTIVA GIORNO PER GIORNO — la prossima scheda verrà generata in tempo reale dalle 15 metriche live (VO₂max, FC Max/Soglia, Passo Soglia, HRV, Sonno, Body Battery, Stress, Carichi EPOC, ACWR, Training Status, Readiness, Infortuni, Obiettivo).</div>`;
-      btn.disabled = true;
-      tag.textContent = "Riposo";
-      $("#home-workout-pace").textContent = "—"; $("#home-workout-km").textContent = "—"; $("#home-workout-dur").textContent = "—";
-      renderPostRunCard(st2);
-      return;
-    }
-    const km = workoutTotalDistanceM(w) / 1000;
-    const pace = w.ritmo_riferimento || (w.fasi || []).map((f) => f.ritmo).find(Boolean) || "—";
-    const dur = Math.round((workoutTotalDurationS(w) || 0) / 60);
-    // a) titolo card "✅ ALLENAMENTO ESEGUITO" + tag "COMPLETATO"
-    body.innerHTML = `<div class="workout-day-name">${esc(completed ? "✅ ALLENAMENTO ESEGUITO" : (w.nome || "Allenamento"))}</div>`
-      + `<p class="hint">${esc(completed ? "Dati reali registrati oggi da Garmin Connect" : (w.obiettivo || ""))}</p>`;
-    tag.textContent = completed ? "COMPLETATO" : esc(w.tipo || "—");
-    // c) box statistici: Distanza/Tempo/Passo REALI se completato, prescritti altrimenti
-    $("#home-workout-pace").textContent = completed ? (st2.passo_medio || "—") : pace;
-    $("#home-workout-km").textContent = completed
-      ? (st2.distanza_km != null ? Number(st2.distanza_km).toFixed(1) : "—")
-      : (km > 0 ? km.toFixed(1) : "—");
-    $("#home-workout-dur").textContent = completed
-      ? fmtDurClock(st2.durata_s)
-      : (dur > 0 ? dur : "—");
-    // d) pulsante sync -> "✅ Completato Oggi" (disabled, verde fisso) se eseguito
-    if (completed) {
-      btn.disabled = true; btn.innerHTML = "✅ Completato Oggi"; btn.classList.add("btn-done");
-      const sts = $("#sync-home-status");
-      if (sts) sts.innerHTML = `<span class="sync-ok">✅ Seduta eseguita oggi — nessun sync necessario</span>`;
-      renderPostRunCard(st2);
-    } else {
-      btn.classList.remove("btn-done");
-      // DOPPIO BLOCCO ANTI-DUPLICATI (UI): flag server w.synced OPPURE flag
-      // locale per-utente isSyncDone() -> pulsante disabilitato, zero upload doppi.
-      // BLOCCO PERMANENTE MULTI-TAB (v64): sincronizzato -> mai più ri-premere.
-      const syncDone = syncLocked(!!w.synced);
-      if (syncDone) { setSyncButtonDone(btn, $("#sync-home-status")); }
-      else { btn.disabled = false; }
-      // v89: 🗓️ Elimina dal calendario (solo OGGI) -> sblocca Sync
-      if (!document.getElementById("btn-unschedule-home")) {
-        body.insertAdjacentHTML("beforeend",
-          `<button id="btn-unschedule-home" class="btn btn-danger btn-block" style="margin-top:8px">🗓️ Elimina dal calendario</button>`);
-        const wb = $("#btn-unschedule-home");
-        if (wb) wb.addEventListener("click", unscheduleWorkout);
-      }
-      // 🏆 Card resoconto esclusiva della tab Readiness (v68/v72): nascosta se
-      // la seduta di oggi non risulta completata (nessun fallback attivo).
-      renderPostRunCard(st2);
-    }
-  } catch (err) {
-    body.innerHTML = `<p class="hint">❌ ${esc(err.message)}</p>`;
-    btn.disabled = true;
-    // Nessun dato disponibile: box statistici puliti, zero falsi "Sincronizzato"
-    $("#home-workout-pace").textContent = "—"; $("#home-workout-km").textContent = "—"; $("#home-workout-dur").textContent = "—";
-    // 🏆 Card resoconto: resta visibile se la corsa di oggi risulta completata
-    renderPostRunCard(window._lastSummary || {});
+// Unica sorgente per entrambe le schede. La tabella di oggi ha precedenza sul piano manuale.
+let todayView = null;
+let workoutRequest = 0;
+let sendingToday = false;
+
+function renderHomeWorkoutCard() {
+  const d = todayView;
+  const st = _lastSummary || {};
+  const recent = st.attivita_recenti?.[0];
+  const ran = String(recent?.data || "").slice(0, 10) === todayLocal();
+  const completed = !!(d?.workout_completed || st.workout_completed || ran);
+  const activity = ran ? recent : {};
+  const plan = d?.planned || {};
+  const w = plan.workout;
+  const sync = $("#btn-sync-home");
+  const action = $("#open-session");
+  const body = $("#home-workout-body");
+  const stats = $(".workout-day-stats");
+  const tag = $("#home-workout-tag");
+  stats.hidden = !completed && !w;
+  sync.hidden = completed || !w;
+  sync.disabled = true;
+  action.dataset.review = String(completed);
+  action.firstChild.textContent = completed ? "Vedi riepilogo " : w ? "Dettagli e adattamento " : "Apri allenamento ";
+  $("#sync-home-status").textContent = "";
+  tag.textContent = completed ? "Completato" : w ? (plan.source === "table" ? "In tabella" : "Ultimo piano") : "";
+  if (completed) {
+    const result = {...st, ...d, workout_completed: true};
+    if (!d?.workout_completed) result.post_run_feedback = st.post_run_feedback;
+    renderPostRunCard(result);
+    body.innerHTML = '<div class="workout-day-name">Corsa di oggi</div>';
+    $("#home-workout-pace").textContent = (result.passo_medio || activity.ritmo_medio || "—").replace(/\s*(min)?\/km$/, "");
+    $("#home-workout-km").textContent = metricValue(result.distanza_km ?? activity.distanza_km);
+    const duration = result.durata_s ?? activity.tempo_s;
+    $("#home-workout-dur").textContent = duration ? fmtDurClock(duration) : "—";
+    return;
   }
+  renderPostRunCard({});
+  if (!w) {
+    const calendar = d?.garmin_calendar?.workout;
+    const title = calendar?.name || (d?.failed ? "Seduta non disponibile" : d ? "Nessuna seduta nel piano" : "Lettura del programma…");
+    const detail = calendar ? "Sul calendario Garmin" : d?.failed ? "Apri Allenamento per riprovare." : d ? "Puoi pianificare la settimana o creare una singola corsa." : "";
+    body.innerHTML = `<div class="workout-day-name">${esc(title)}</div><p class="hint">${detail}</p>`;
+    return;
+  }
+  body.innerHTML = `<div class="workout-day-name">${esc(w.nome || "Seduta di corsa")}</div>`;
+  const pace = w.ritmo_riferimento || "—";
+  const distance = workoutTotalDistanceM(w);
+  const duration = workoutTotalDurationS(w);
+  $("#home-workout-pace").textContent = String(pace).replace(/\s*(min)?\/km$/, "");
+  $("#home-workout-km").textContent = distance > 0 ? metricValue(distance / 1000) : "—";
+  $("#home-workout-dur").textContent = duration > 0 ? fmtDurClock(duration) : "—";
+  const locked = syncLocked(!!plan.synced);
+  sync.disabled = locked || sendingToday || !["plan", "table"].includes(plan.source);
+  sync.textContent = sendingToday ? "Invio…" : locked ? "Sincronizzato" : "Invia a Garmin";
 }
+
 // v89: rimuove SOLO il flag di sync di OGGI dal localStorage (per l'utente
 // attivo): dopo 'Elimina dal calendario' il pulsante Sync torna abilitato.
 function clearSyncDoneToday() {
@@ -918,7 +919,7 @@ async function unscheduleWorkout() {
   // dal calendario Garmin Connect e sblocca il Sync (flag synced azzerati nel
   // piano e nella tabella) così puoi RICARICARE la scheda consigliata premendo
   // Sync. NON tocca la tabella Microciclo né gli altri giorni.
-  if (!confirm("🗓️ Elimina dal calendario l'allenamento di OGGI?\n\n"
+  if (!confirm("Rimuovi dal calendario l'allenamento di OGGI?\n\n"
     + "Verrà rimosso SOLO dal calendario Garmin Connect. Il pulsante Sync si "
     + "sbloccherà così potrai ricaricare l'allenamento consigliato quando vuoi. "
     + "(La tabella Microciclo resta intatta.)")) return;
@@ -927,7 +928,7 @@ async function unscheduleWorkout() {
     toast(r.message || "🗓️ Allenamento di oggi rimosso — Sync sbloccato");
     // Sblocca il Sync anche lato client (flag locale di oggi) e ricarica
     clearSyncDoneToday();
-    await Promise.all([loadWorkoutSection(), loadTable(), renderHomeWorkoutCard()]);
+    await Promise.all([loadWorkoutSection(), loadTable()]);
   } catch (err) {
     toast("❌ " + (err.message || "Impossibile eliminare dal calendario"));
   }
@@ -949,30 +950,9 @@ async function clearTable() {
     toast(r.message || "🗑️ Tabella Microciclo eliminata — allenamento di oggi preservato");
     // Ricarica: Step 2 pulito senza Microciclo (renderTable nasconde la card),
     // Home/Step 3 invariati (il piano del giorno resta visibile e sincronizzabile).
-    await Promise.all([loadWorkoutSection(), loadTable(), renderHomeWorkoutCard()]);
+    await Promise.all([loadWorkoutSection(), loadTable()]);
   } catch (err) {
     toast("❌ " + (err.message || "Impossibile eliminare la tabella"));
-  }
-}
-async function homeSync() {
-  // DEBOUNCE ISTANTANEO RIGA 1: disabilita SUBITO TUTTI i pulsanti sync della
-  // pagina (Home #btn-sync-home + Step 3 #btn-sync-today) -> zero doppio tap.
-  const st = $("#sync-home-status"), btn = $("#btn-sync-home"), btnT = $("#btn-sync-today");
-  btn.disabled = true; btn.innerHTML = "⏳ Sincronizzazione in corso...";
-  if (btnT) { btnT.disabled = true; btnT.innerHTML = "⏳ Sincronizzazione in corso..."; }
-  st.className = "hint";
-  st.textContent = "⏳ Upload su Garmin Connect... (30-60s)";
-  try {
-    const r = await api("/api/workouts/sync", {
-      method: "POST", body: JSON.stringify({ date: syncDayKey() }),
-    });
-    setSyncAllDone(r.message || "Sincronizzato su Garmin");
-    toast("✅ Allenamento sincronizzato su Garmin");
-  } catch (err) {
-    st.innerHTML = `<span class="sync-err">❌ ${esc(err.message)}</span>`;
-    // FAIL-SAFE: su errore di rete riabilita i pulsanti per consentire il retry
-    btn.disabled = false; btn.innerHTML = "⚡️ SYNC TO GARMIN";
-    if (btnT) { btnT.disabled = false; btnT.innerHTML = "🚀 Conferma/Sync su Garmin"; }
   }
 }
 function showReadinessFeedback(message, status = "") {
@@ -997,6 +977,9 @@ function renderGoalMetrics(d) {
 
 function resetReadiness() {
   _lastSummary = null;
+  todayView = null;
+  ++workoutRequest;
+  renderHomeWorkoutCard();
   CURRENT_READINESS_LEVEL = null;
   setPill(null, null);
   renderReadinessOverview({});
@@ -1028,7 +1011,6 @@ async function loadReadiness() {
     $("#user-display-name").textContent = uname;
     $("#user-display-name").title = uname;
     if (SESSION && SESSION.token) rememberAccount(d.email || SESSION.user_email, SESSION.token, uname);
-    renderPostRunCard(d);
     const officialThreshold = d.garmin_official_threshold || {};
     const pace = officialThreshold.pace_sec_per_km;
     $("#readiness-meta").innerHTML = `
@@ -1045,14 +1027,8 @@ async function loadReadiness() {
     return null;
   }
 }
-$("#btn-sync-home").addEventListener("click", function () {
-  // DEBOUNCE INLINE AL MILLISECONDO 0: disabilita SUBITO il pulsante toccato
-  // (prima di qualsiasi chiamata async) e l'altro pulsante sync della pagina
-  // (Home <-> Step 3) -> doppio tap impossibile anche tra schede diverse.
-  this.disabled = true; this.innerHTML = "⏳ Sincronizzazione in corso...";
-  const otherBtn = this.id === "btn-sync-today" ? $("#btn-sync-home") : $("#btn-sync-today");
-  if (otherBtn) { otherBtn.disabled = true; otherBtn.innerHTML = "⏳ Sincronizzazione in corso..."; }
-  homeSync();
+$("#btn-sync-home").addEventListener("click", () => {
+  if (todayView?.planned?.workout) syncToday(todayView.planned.source, todayView.date);
 });
 $("#btn-refresh").addEventListener("click", async () => {
   const btn = $("#btn-refresh");
@@ -1060,7 +1036,7 @@ $("#btn-refresh").addEventListener("click", async () => {
   const idleLabel = btn.innerHTML;
   const token = SESSION?.token;
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin" aria-hidden="true"></span> Aggiornamento…';
+  btn.innerHTML = '<span class="spin" aria-hidden="true"></span> Attendi…';
   showReadinessFeedback("Importazione dei dati da Garmin Connect in corso…", "loading");
   try {
     const r = await api("/api/refresh", { method: "POST" });
@@ -1068,10 +1044,11 @@ $("#btn-refresh").addEventListener("click", async () => {
     const d = await loadReadiness();
     if (!d) return;
     const missing = r.missing_metrics ?? [];
-    if (missing.length) showReadinessFeedback(`Aggiornamento parziale. Dati mancanti: ${missing.join(", ")}.`, "partial");
+    if (d.garmin_data_date !== todayLocal()) showReadinessFeedback("Lettura completata. I dati di oggi non sono ancora disponibili.", "partial");
+    else if (missing.length) showReadinessFeedback(`Aggiornamento parziale. Dati mancanti: ${missing.join(", ")}.`, "partial");
     else showReadinessFeedback("Dati Garmin aggiornati.", "ok");
     // Controllo adattivo giornaliero: Readiness attuale vs allenamento in tabella
-    await checkTableDiscrepancy();
+    if (d.garmin_data_date === todayLocal()) await checkTableDiscrepancy();
     // Sezione Allenamento: stato calendario Garmin + consiglio adattivo aggiornati
     await loadWorkoutSection();
   } catch (err) {
@@ -1095,28 +1072,33 @@ function formatWorkout(w, readinessLevel) {
   if (!w) return "<p class='hint'>Nessun piano.</p>";
   const rl = readinessLevel || CURRENT_READINESS_LEVEL;
   const phases = (w.fasi || []).map((f) => {
-    const bits = [];
-    if (f.distanza_m) bits.push(`${f.distanza_m}m`);
-    if (f.ritmo) bits.push(`@${esc(f.ritmo)}`);
-    if (f.zona) bits.push(`zona ${f.zona}`);
-    if (f.hr_target) bits.push(`HR ${f.hr_target[0]}-${f.hr_target[1]}`);
-    if (f.ripetizioni) bits.push(`x${f.ripetizioni}`);
-    if (f.recupero_s) bits.push(`rec ${fmtRec(f.recupero_s)}`);
+    const types = {easy:"Corsa facile", warmup:"Riscaldamento", recovery:"Recupero", cooldown:"Defaticamento", threshold:"Soglia", repeat:"Ripetute", interval:"Intervalli", tempo:"Tempo", progression:"Progressione", race:"Gara"};
+    const parts = [
+      f.ripetizioni > 1 && (f.ripetizioni + " volte"),
+      f.distanza_m > 0 && (f.distanza_m + " m"),
+      f.durata_s > 0 && fmtDurClock(f.durata_s),
+      f.ritmo && String(f.ritmo).replace(/( min)?\/km$/, "") + "/km",
+      f.zona && ("Zona " + f.zona),
+      Array.isArray(f.hr_target) && f.hr_target.length === 2 && ("FC " + f.hr_target.join("–") + " bpm"),
+      f.recupero_s > 0 && ("Recupero " + fmtRec(f.recupero_s))
+    ].filter(Boolean);
     const col = phaseColor(f.tipo);
     return `<div class="phase" style="border-left-color:${col}">
-      <span class="p-tag" style="color:${col}">${esc(f.tipo)}</span> ·
-      ${Math.round((f.durata_s || 0) / 60)}' <span class="p-detail">${bits.join(" · ") || ""}</span>
-      ${f.note ? `<div class="p-detail">📝 ${esc(f.note)}</div>` : ""}</div>`;
+      <span class="p-tag" style="color:${col}">${esc(types[f.tipo] || f.tipo || "Fase")}</span>
+      <span class="p-detail">${esc(parts.join(" · "))}</span>
+      ${f.note ? `<div class="p-detail">${esc(f.note)}</div>` : ""}</div>`;
   }).join("");
   const noteRaw = cleanOverrideNote(w.note, rl);
   const note = noteRaw ? `<div class="p-detail" style="margin-top:8px">📝 ${esc(noteRaw)}</div>` : "";
   const kmTot = workoutTotalDistanceM(w) / 1000;
+  const duration = workoutTotalDurationS(w);
+  const summary = [w.obiettivo, duration > 0 && fmtDurClock(duration), kmTot > 0 && metricValue(kmTot, " km")].filter(Boolean).join(" · ");
   return `
     <div class="workout-head">
       <h3>${esc(w.nome || "Allenamento")}</h3>
       <span class="tag">${esc(w.tipo || "—")}</span>
     </div>
-    <p class="hint">${esc(w.obiettivo || "")} · durata ${fmtDuration(workoutTotalDurationS(w))}${kmTot > 0 ? ` · distanza ${kmTot.toFixed(1)} km` : ""}</p>
+    <p class="hint">${esc(summary)}</p>
     ${phases}${note}`;
 }
 
@@ -1125,12 +1107,20 @@ let CURRENT_READINESS_LEVEL = null; // ultima Readiness nota (per nascondere avv
 let TODAY_SERVER = null;
 
 async function loadWorkoutSection() {
+  const request = ++workoutRequest;
+  const token = SESSION?.token;
   try {
     const d = await api("/api/workouts/today");
+    if (request !== workoutRequest || token !== SESSION?.token) return;
+    todayView = d;
     TODAY_SERVER = d.date;
+    renderHomeWorkoutCard();
     renderGarminCard(d);
     renderAdviceCard(d);
   } catch (err) {
+    if (request !== workoutRequest || token !== SESSION?.token) return;
+    todayView = {failed: true};
+    renderHomeWorkoutCard();
     $("#garmin-calendar-status").innerHTML = `<p class="hint">❌ ${esc(err.message)}</p>`;
     $("#coach-advice").innerHTML = `<p class="hint">❌ ${esc(err.message)}</p>`;
   }
@@ -1141,7 +1131,7 @@ function renderGarminCard(d) {
   const g = d.garmin_calendar || {};
   const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
   if (!g.available) {
-    box.innerHTML = `<div class="garmin-cal warn"><div class="cal-icon">⚠️</div>
+    box.innerHTML = `<div class="garmin-cal warn"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0M5 10l2-3 5 .3 4 4.7h5M12 8l-3 6 6 2 1 5M3 19h3l3-5"/></svg>
       <div><b>Calendario Garmin non raggiungibile</b>
       <div class="p-detail">Riprova tra poco o aggiorna i dati Garmin.</div></div></div>`;
     return;
@@ -1149,14 +1139,14 @@ function renderGarminCard(d) {
   if (g.has_workout && g.workout) {
     const w = g.workout;
     const dur = w.duration_s ? ` · ${Math.round(w.duration_s / 60)} min` : "";
-    box.innerHTML = `<div class="garmin-cal ok"><div class="cal-icon">🏃</div>
+    box.innerHTML = `<div class="garmin-cal ok"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0M5 10l2-3 5 .3 4 4.7h5M12 8l-3 6 6 2 1 5M3 19h3l3-5"/></svg>
       <div><b>${esc(w.name || "Allenamento schedulato")}</b>
       <div class="p-detail">${oggi}${dur}${w.distance_m ? ` · ${w.distance_m} m` : ""}</div>
       <span class="badge badge-ok">✅ Presente sul calendario Garmin</span></div></div>`;
   } else {
-    box.innerHTML = `<div class="garmin-cal empty"><div class="cal-icon">📭</div>
-      <div><b>Nessun allenamento schedulato su Garmin</b>
-      <div class="p-detail">Il calendario Garmin è libero per oggi (${oggi}).</div></div></div>`;
+    box.innerHTML = `<div class="garmin-cal empty"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0M5 10l2-3 5 .3 4 4.7h5M12 8l-3 6 6 2 1 5M3 19h3l3-5"/></svg>
+      <div><b>Calendario libero</b>
+      <div class="p-detail">Nessuna seduta su Garmin per ${oggi}.</div></div></div>`;
   }
 }
 
@@ -1167,33 +1157,32 @@ function renderAdviceCard(d) {
   const p = d.planned || {};
   const r = d.readiness || {};
   const lvl = a.level === "lighten" ? "warn" : a.level === "boost" ? "ok" : a.level === "none" ? "neutral" : "ok";
-  const lbl = a.level === "lighten" ? "Alleggerisci" : a.level === "boost" ? "Potenziabile" : a.level === "none" ? "Nessuna seduta" : "Conferma";
+  const lbl = d.workout_completed ? "Seduta completata" : !p.workout ? "Nessuna seduta" : a.level === "lighten" ? "Alleggerisci" : a.level === "boost" ? "Potenziabile" : a.level === "none" ? "Nessuna seduta" : "Conferma";
   const src = p.source === "table" ? "dalla Tabella settimanale" : p.source === "plan" ? "dall'ultimo piano generato" : null;
   const rs = r.readiness_score != null ? `${Math.round(r.readiness_score)}/100` : "";
   let html = `<div class="advice-banner ${lvl}">
-    <span class="advice-icon">${a.icon || "🧠"}</span>
-    <div><div class="advice-title">${esc(lbl)}${r.readiness_level ? ` · Readiness ${esc(r.readiness_level)} ${rs}` : ""}</div>
-    <p>${esc(a.message || "")}</p></div></div>`;
+    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8ZM19 2v6m-3-3h6"/></svg>
+    <div><div class="advice-title">${esc(lbl)}${r.readiness_level ? ` · Readiness ${esc(READINESS_LEVELS[r.readiness_level] || r.readiness_level)} ${rs}` : ""}</div>
+    <p>${esc(d.workout_completed ? "Trovi il riepilogo nella sezione Readiness." : a.message || "")}</p></div></div>`;
   if (p.workout) {
     html += `<div class="advice-workout">${formatWorkout(p.workout, r.readiness_level)}
       <p class="hint">${src ? `Fonte: ${src}` : ""}${p.adapted ? " · 🔄 già adattata alla Readiness" : ""}${overrideVisible(p.override, r.readiness_level) ? " · ⚡️ override richiesto" : ""}</p></div>`;
   } else {
-    html += `<p class="hint">📋 Nessun allenamento previsto per oggi: usa il Generatore su Richiesta qui sotto.</p>`
-      + `<div class="adaptive-mode-badge">⚡️ MODALITÀ ADATTIVA GIORNO PER GIORNO — scheda rigenerata in tempo reale dalle 15 metriche live (VO₂max, FC Max/Soglia, Passo Soglia, HRV, Sonno, Body Battery, Stress, Carichi EPOC, ACWR, Training Status, Readiness, Infortuni, Obiettivo Gara).</div>`;
+    html += `<p class="hint">Imposta il piano o descrivi una singola seduta qui sotto.</p>`;
   }
-  const canAdapt = !!p.workout;
+  const canAdapt = !!p.workout && !d.workout_completed;
   // BLOCCO PERMANENTE MULTI-TAB (v64): se il piano risulta sincronizzato
   // (p.synced===true) o la chiave locale isSyncDone() === true per l'utente
   // attivo, il pulsante resta PERMANENTEMENTE disabilitato su tutte le schede.
   const syncDone = syncLocked(!!p.synced);
-  const canSync = !!p.workout && !syncDone;
-  html += `<div class="btn-row">
-    <button id="btn-adapt-today" class="btn ${canAdapt ? "btn-warn" : "btn-ghost"}" ${canAdapt ? "" : "disabled"}>🔄 Adatta Seduta</button>
-    <button id="btn-sync-today" class="btn ${canSync ? "btn-primary" : "btn-ghost"}" ${canSync ? "" : "disabled"}>${syncDone ? "✅ Sincronizzato su Garmin" : "🚀 Conferma/Sync su Garmin"}</button>
+  const canSync = canAdapt && !syncDone && !sendingToday && ["plan", "table"].includes(p.source);
+  if (canAdapt) html += `<div class="btn-row">
+    <button id="btn-adapt-today" class="btn ${canAdapt ? "btn-warn" : "btn-ghost"}" ${canAdapt ? "" : "disabled"}>Adatta seduta</button>
+    <button id="btn-sync-today" class="btn ${canSync ? "btn-primary" : "btn-ghost"}" ${canSync ? "" : "disabled"}>${syncDone ? "✅ Sincronizzato su Garmin" : "Invia a Garmin"}</button>
   </div>`;
-  // v89: 🗓️ Elimina dal calendario (solo OGGI) -> sblocca Sync per ricaricare
-  if (p.workout) {
-    html += `<button id="btn-unschedule-today" class="btn btn-danger btn-block" style="margin-top:8px">🗓️ Elimina dal calendario</button>`;
+  // v89: Rimuovi dal calendario (solo OGGI) -> sblocca Sync per ricaricare
+  if (p.workout && syncDone && !d.workout_completed) {
+    html += `<button id="btn-unschedule-today" class="btn btn-danger btn-block" style="margin-top:8px">Rimuovi dal calendario</button>`;
   }
   if (p.synced) {
     html += `<p class="hint sync-ok">✅ Già sul calendario Garmin${p.garmin_workout_id ? ` (workoutId ${esc(p.garmin_workout_id)})` : ""}</p>`;
@@ -1214,7 +1203,7 @@ function renderAdviceCard(d) {
 }
 
 async function adaptToday(source) {
-  const st = $("#advice-status");
+  const st = $("#advice-status") || $("#sync-home-status");
   st.className = "hint"; st.textContent = "⏳ Il Coach sta analizzando la seduta di oggi...";
   try {
     const r = await api("/api/workouts/adapt-check", { method: "POST", body: JSON.stringify({}) });
@@ -1251,7 +1240,7 @@ function showAdaptAdviceModal(check, source) {
 }
 
 async function applyAdaptToday(source, mode) {
-  const st = $("#advice-status");
+  const st = $("#advice-status") || $("#sync-home-status");
   st.className = "hint"; st.textContent = "⏳ Il Coach sta applicando la modifica consigliata...";
   try {
     if (source === "table") {
@@ -1262,18 +1251,25 @@ async function applyAdaptToday(source, mode) {
     const msg = mode === "boost" ? "🚀 Seduta potenziata e salvata" : "🔄 Seduta alleggerita e salvata";
     toast(msg);
     // Ricarica SIMULTANEA: sezione Allenamento + card Readiness (Home) all'unisono
-    await Promise.all([ loadWorkoutSection(), renderHomeWorkoutCard() ]);
+    await loadWorkoutSection();
   } catch (err) { st.innerHTML = `<span class="sync-err">❌ ${esc(err.message)}</span>`; }
 }
 
 async function syncToday(source, dateStr) {
+  if (sendingToday || !["plan", "table"].includes(source) || !dateStr) return;
+  if (dateStr !== todayLocal()) {
+    toast("Il giorno è cambiato. Aggiorna Garmin prima di inviare.");
+    await loadWorkoutSection();
+    return;
+  }
+  sendingToday = true;
   // DEBOUNCE ISTANTANEO RIGA 1: disabilita SUBITO TUTTI i pulsanti sync della
   // pagina (Home #btn-sync-home + Step 3 #btn-sync-today) PRIMA di qualsiasi
   // chiamata di rete -> zero doppio tap / tap multipli durante l'attesa.
   const btnH = $("#btn-sync-home"), btnT = $("#btn-sync-today");
   if (btnH) { btnH.disabled = true; btnH.innerHTML = "⏳ Sincronizzazione in corso..."; }
   if (btnT) { btnT.disabled = true; btnT.innerHTML = "⏳ Sincronizzazione in corso..."; }
-  const st = $("#advice-status");
+  const st = $("#advice-status") || $("#sync-home-status");
   st.className = "hint"; st.textContent = "⏳ Upload su Garmin Connect... (può richiedere 30-60s)";
   try {
     let msg = "Allenamento caricato sul calendario Garmin!";
@@ -1290,16 +1286,26 @@ async function syncToday(source, dateStr) {
     else {
       st.innerHTML = `<span class="sync-ok">✅ ${esc(msg)}</span>`;
       // Sync di un giorno ≠ oggi: NON marca il sync odierno, ripristina i pulsanti
-      if (btnH) { btnH.disabled = false; btnH.innerHTML = "⚡️ SYNC TO GARMIN"; }
-      if (btnT) { btnT.disabled = false; btnT.innerHTML = "🚀 Conferma/Sync su Garmin"; }
+      if (btnH) { btnH.disabled = false; btnH.innerHTML = "Invia a Garmin"; }
+      if (btnT) { btnT.disabled = false; btnT.innerHTML = "Invia a Garmin"; }
     }
     // Ricarica SIMULTANEA: sezione Allenamento + card Readiness (Home) all'unisono
-    await Promise.all([ loadWorkoutSection(), renderHomeWorkoutCard() ]);
+    await loadWorkoutSection();
   } catch (err) {
     st.innerHTML = `<span class="sync-err">❌ ${esc(err.message)}</span>`;
-    // FAIL-SAFE: su errore di rete riabilita i pulsanti per consentire il retry
-    if (btnH) { btnH.disabled = false; btnH.innerHTML = "⚡️ SYNC TO GARMIN"; }
-    if (btnT) { btnT.disabled = false; btnT.innerHTML = "🚀 Conferma/Sync su Garmin"; }
+    $("#sync-home-status").textContent = err.message;
+  } finally {
+    sendingToday = false;
+    const homeStatus = $("#sync-home-status").textContent;
+    renderHomeWorkoutCard();
+    $("#sync-home-status").textContent = homeStatus;
+    if (todayView?.planned) {
+      const current = $("#btn-sync-today");
+      if (current && !todayView.workout_completed && !syncLocked(todayView.planned.synced)) {
+        current.disabled = false;
+        current.textContent = "Invia a Garmin";
+      }
+    }
   }
 }
 
@@ -1344,7 +1350,7 @@ async function generateManualWorkout() {
       body: JSON.stringify({ request: req || null, override }),
     });
     renderWorkoutResult(d);
-    await Promise.all([ loadWorkoutSection(), renderHomeWorkoutCard() ]);
+    await loadWorkoutSection();
   } catch (err) {
     toast(`❌ ${err.message}`);
   } finally {
@@ -1457,7 +1463,7 @@ function buildBodyCards() {
           `<span class="card-badge" style="background:${SEV_COLORS[Math.min(5, Math.max(1, i.severity))]}">${i.severity}</span>`).join("")}</div>`
       : "";
     return `<button class="body-card" data-card="${c.id}" style="--card-accent:${c.accent}">
-      <div class="body-card-icon">${c.icon}</div>
+      <div class="body-card-icon" aria-hidden="true">${String(BODY_CARDS.indexOf(c) + 1).padStart(2, "0")}</div>
       <div class="body-card-txt"><b>${c.title}</b><small>${c.subtitle}</small></div>
       ${badge}
     </button>`;
@@ -1569,7 +1575,7 @@ function openInjuryModal(card) {
   modalCard = card;
   modalPart = null;
   modalInjury = null;
-  $("#modal-title").textContent = "🩹 Segnala fastidio";
+  $("#modal-title").textContent = "Segnala fastidio";
   $("#modal-card").textContent = `${card.icon} ${card.title}`;
   $("#modal-part").textContent = "";
   $("#modal-note").value = "";
@@ -1584,7 +1590,7 @@ function openEditInjuryModal(injury) {
   modalCard = card;
   modalPart = part;
   modalInjury = injury;
-  $("#modal-title").textContent = "✏️ Modifica fastidio";
+  $("#modal-title").textContent = "Modifica fastidio";
   $("#modal-card").textContent = `${card.icon} ${card.title}`;
   $("#modal-note").value = injury.note || "";
   $("#modal-delete").classList.remove("hidden");
@@ -1647,18 +1653,19 @@ async function loadInjuries() {
 
 /* ============================ OBIETTIVO DI GARA ============================ */
 let goalRace = "10K";
+$('[data-race="10K"]').classList.add("sel");
+$('[data-dur="1w"]').classList.add("sel");
 document.querySelectorAll(".seg-btn[data-race]").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".seg-btn[data-race]").forEach((x) => x.classList.remove("sel"));
     b.classList.add("sel");
     goalRace = b.dataset.race;
-    fillGoalFromPace();
   });
 });
-function fillGoalFromPace() {
-  // se presente un obiettivo salvato per la stessa distanza, precompila i campi
-}
 $("#btn-goal-save").addEventListener("click", async () => {
+  for (const field of document.querySelectorAll(".time-inputs input")) {
+    if (!field.reportValidity()) return;
+  }
   const h = Number($("#goal-h").value || 0);
   const m = Number($("#goal-m").value || 0);
   const s = Number($("#goal-s").value || 0);
@@ -1814,7 +1821,7 @@ async function generateTable() {
     st.textContent = "✅ " + (d.message || "Tabella generata");
     toast("✅ Microciclo generato");
     // Ricarica SIMULTANEA: sezione Allenamento + card Readiness (Home) all'unisono
-    await Promise.all([ loadWorkoutSection(), renderHomeWorkoutCard() ]);
+    await loadWorkoutSection();
   } catch (err) {
     st.textContent = "❌ " + err.message;
     toast("❌ " + err.message);
@@ -1826,7 +1833,7 @@ async function syncTableEntry(dateStr, btn) {
   if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
   try {
     const r = await api("/api/table/sync", { method: "POST", body: JSON.stringify({ date: dateStr }) });
-    if (dateStr === syncDayKey()) markSyncDone();
+    if (dateStr === syncDayKey()) setSyncAllDone();
     toast(r.message || "✅ Sincronizzato");
     await loadTable();
   } catch (err) {
@@ -1840,14 +1847,14 @@ async function syncAllTable() {
   btn.textContent = "⏳ Sync in corso...";
   try {
     const r = await api("/api/table/sync", { method: "POST", body: JSON.stringify({}) });
-    if ((r.results || []).some((x) => x.date === syncDayKey() && x.status === "ok")) markSyncDone();
+    if ((r.results || []).some((x) => x.date === syncDayKey() && x.status === "ok")) setSyncAllDone();
     toast(r.message || "✅ Sincronizzati");
     await loadTable();
   } catch (err) {
     toast(`❌ ${err.message}`);
   } finally {
     btn.disabled = false;
-    btn.textContent = "📅 Sync tutto";
+    btn.textContent = "Invia tutto a Garmin";
   }
 }
 $("#btn-table-generate").addEventListener("click", generateTable);
@@ -1871,7 +1878,7 @@ async function adaptTableDay(mode) {
   try {
     const r = await api("/api/table/adapt", { method: "POST", body: JSON.stringify({ mode }) });
     toast(typeof r.message === "string" ? r.message : "✅ Fatto");
-    await loadTable();
+    await Promise.all([loadTable(), loadWorkoutSection()]);
   } catch (err) {
     toast(`❌ ${err.message}`);
   }
@@ -1892,6 +1899,13 @@ async function checkTableDiscrepancy() {
 
 /* ============================ CHAT AI ============================ */
 const chatLog = $("#chat-log");
+document.querySelectorAll("#prompts button").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = $("#chat-input");
+    if (!field.value.trim()) field.value = button.textContent;
+    field.focus();
+  });
+});
 let pendingOverride = null;
 
 function addBubble(text, who = "coach", extraClass = "") {
@@ -1903,7 +1917,8 @@ function addBubble(text, who = "coach", extraClass = "") {
   return b;
 }
 async function sendChat(text, override) {
-  if (!text.trim()) return;
+  if (!text.trim() || $("#chat-send").disabled) return;
+  $("#chat-send").disabled = true;
   addBubble(text, "user");
   $("#chat-input").value = "";
   const typing = addBubble("⏳ Il coach sta pensando...", "coach");
@@ -1927,11 +1942,13 @@ async function sendChat(text, override) {
   } catch (err) {
     typing.remove();
     addBubble(`❌ ${err.message}`, "coach", "warn");
+  } finally {
+    $("#chat-send").disabled = false;
   }
 }
 $("#chat-send").addEventListener("click", () => sendChat($("#chat-input").value));
 $("#chat-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") sendChat($("#chat-input").value);
+  if (e.key === "Enter" && !e.isComposing) sendChat($("#chat-input").value);
 });
 $("#chat-override-yes").addEventListener("click", () => {
   $("#chat-actions").classList.add("hidden");
@@ -1947,16 +1964,13 @@ $("#chat-override-no").addEventListener("click", () => {
 
 /* ============================ INIT ============================ */
 async function init() {
+  activateTab(location.hash.slice(1), false);
   await Promise.allSettled([loadReadiness(), loadInjuries(), loadGoals(), loadWorkoutSection(), loadTable()]);
 }
 // Avvio: se c'è una sessione salvata la verifica subito, altrimenti mostra
 // l'Onboarding "Connetti il tuo Garmin". Dopo l'auth, il consenso GDPR
 // viene verificato prima dell'idratazione completa.
 (async function boot() {
-  // ⚠️ LOCK TIPOGRAFIA ONBOARDING: NON scrivere MAI stili inline su
-  // .modal-title / .login-subtitle (titolo e sottotitolo onboarding).
-  // Le regole CSS usano !important => immuni a qualunque stile inline/JS.
-  // Qui sotto: SOLO src/alt del logo e innerHTML della firma (nessuno stile).
   const brandLogo = $("#brand-logo");
   if (brandLogo) {
     brandLogo.src = "/img/logo.svg?v=92";

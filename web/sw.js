@@ -4,14 +4,15 @@
    - Tutte le API personali: solo rete, senza cache né fallback
    Requisito: HTTPS o localhost (secure context) per la registrazione.
    ============================================================================= */
-const CACHE = "garmin-coach-v101";
+const CACHE = "garmin-coach-v102";
 const PRECACHE = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/css/style.css?v=95",
-  "/js/app.js?v=101",
+  "/css/style.css?v=102",
+  "/js/app.js?v=102",
   "/img/logo.svg?v=92",
+  "/img/track.svg?v=102",
 ];
 
 self.addEventListener("install", (event) => {

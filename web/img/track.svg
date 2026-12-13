@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" fill="none">
+  <defs>
+    <radialGradient id="sky" cx="70%" cy="59%" r="62%">
+      <stop stop-color="#6ac5ab"/><stop offset=".44" stop-color="#235667"/><stop offset="1" stop-color="#102032"/>
+    </radialGradient>
+    <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#d9ffe1"/><stop offset="1" stop-color="#63d9a9"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#3d817d"/><stop offset="1" stop-color="#122135"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#90eed6" stroke-opacity=".1"/></pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v390H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v390H0z"/>
+  <circle cx="448" cy="181" r="115" stroke="#d4fff6" stroke-opacity=".17"/>
+  <circle cx="448" cy="181" r="136" stroke="#d4fff6" stroke-opacity=".2" stroke-dasharray="1 9" stroke-width="4"/>
+  <circle cx="448" cy="181" r="82" fill="url(#disc)"/>
+  <path fill="#407878" d="M0 182 114 154 156 176 227 131 265 165 294 152 363 201 408 173 437 190 489 156 511 162 576 112 640 151V390H0Z"/>
+  <path fill="#1e4d59" d="M0 202 109 173 142 184 195 151 281 199 328 189 387 221 423 207 460 219 598 143 640 166V390H0Z"/>
+  <path fill="#153444" d="M0 125 61 176 95 168 203 232 245 220 288 242 348 220 401 247 457 227 492 235 640 158V390H0Z"/>
+  <path fill="#0c1b2c" d="M0 191 89 225 112 212 180 250 247 242 335 265 415 254 512 236 543 242 640 193V390H0Z"/>
+  <path fill="url(#road)" d="M421 251C730 283 290 301-78 390H654C149 295 839 278 421 251"/>
+  <g stroke="#86edcc">
+    <path d="M421 251C730 283 290 301-78 390M421 251C839 278 149 295 654 390" stroke-width="3"/>
+    <path d="M421 251C757 282 255 300 105 390M421 251C784 280 220 298 288 390M421 251C812 279 184 296 471 390" stroke-width="2" opacity=".65"/>
+  </g>
+  <path stroke="#effffb" opacity=".5" stroke-width="2" d="m92 356 385-11m-169-39 155 2m-30-25 64 3"/>
+</svg>

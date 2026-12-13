@@ -2,14 +2,14 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0e1117">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1018">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MyPTAI">
   <!-- OpenGraph / social preview (WhatsApp, Instagram, Telegram) -->
   <meta property="og:title" content="MyPTAI — Performance Coach">
-  <meta property="og:description" content="Listen to your body. Maximize your performance.">
+  <meta property="og:description" content="Il tuo recupero, la tua corsa e il tuo piano adattivo con Garmin.">
   <meta property="og:image" content="https://myptai.app/img/og_preview.jpg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://myptai.app/">
@@ -19,36 +19,45 @@
   <link rel="apple-touch-icon" href="/img/logo.svg?v=92">
   <link rel="icon" type="image/svg+xml" href="/img/logo.svg?v=92">
   <title>MyPTAI · Coach personale — dati reali Garmin</title>
-  <link rel="stylesheet" href="/css/style.css?v=95">
+  <link rel="stylesheet" href="/css/style.css?v=102">
 </head>
 <body>
   <!-- Onboarding: connetti il tuo account Garmin (login multi-dispositivo) -->
   <div id="login-screen" class="login-screen hidden">
-    <div class="login-box">
-      <img src="/img/logo.svg?v=92" alt="MyPTAI — Performance Coach" class="hero-img-constrained" width="650" height="180">
-      <p id="login-sub" class="login-subtitle">Il primo Coach AI che ascolta il tuo corpo in qualsiasi momento.
-        Unisci i dati del tuo Garmin all'Intelligenza Artificiale: adatta ogni sessione
-        di allenamento al tuo stato di forma per prevenire gli infortuni e
-        massimizzare i tuoi progressi.</p>
-      <label class="login-label" for="login-email">Email Garmin</label>
-      <input id="login-email" type="email" autocomplete="username" placeholder="la.tua.email@gmail.com">
-      <label class="login-label" for="login-password">Password Garmin</label>
-      <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••">
-      <button id="login-btn" class="btn btn-primary btn-block">🚀 Inizia Coaching</button>
-      <p id="login-err" class="login-err hidden">❌ Credenziali non valide</p>
-      <p class="login-note">🔒 Le credenziali vengono validate dal server e la sessione resta salvata su questo dispositivo.</p>
+    <div class="entry">
+      <div class="entry-cover">
+        <img src="/img/logo.svg?v=92" alt="MyPTAI" width="650" height="180">
+        <h1>Ogni giorno,<br><em>il tuo ritmo.</em></h1>
+        <p id="login-sub"></p>
+      </div>
+      <div class="login-box">
+        <h2>Accedi a MyPTAI</h2>
+        <p>Usa il tuo account Garmin Connect.</p>
+        <label for="login-email">Email Garmin</label>
+        <input id="login-email" type="email" autocomplete="username" placeholder="nome@esempio.it" autocapitalize="none" required>
+        <label for="login-password">Password Garmin</label>
+        <div class="pass-field">
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Password" required>
+          <button type="button" id="reveal">Mostra</button>
+        </div>
+        <button id="login-btn" class="btn btn-primary btn-block">Accedi</button>
+        <p id="login-err" role="alert" class="login-err hidden"></p>
+        <p class="login-note"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg> La sessione resta salvata su questo dispositivo fino alla scadenza o alla disconnessione.</p>
+      </div>
     </div>
   </div>
 
   <header class="app-header">
-    <div class="header-brand">
-      <!-- Logo ufficiale MyPTAI (SVG neon) nell'Header Navbar in alto a sinistra -->
-      <img id="brand-logo" src="/img/logo.svg?v=92" alt="MyPTAI — Performance Coach" class="brand-logo-img" width="650" height="180">
-      <span id="user-display-name" class="user-display-name" title="Nome · FC Soglia · Passo Soglia (Garmin)"></span>
-    </div>
-    <!-- Badge connessione Garmin (verde neon) — cliccabile: apre Gestione Account -->
-    <div id="garmin-badge-btn" class="garmin-badge" role="button" tabindex="0" title="Gestisci account · Garmin Connect">
-      <span class="garmin-dot"></span>GARMIN&nbsp;CONNECTED
+    <div class="header-brand"><img id="brand-logo" src="/img/logo.svg?v=92" alt="MyPTAI" width="650" height="180"></div>
+  <nav class="bottom-nav" aria-label="Sezioni">
+    <button class="nav-btn active" aria-current="page" data-tab="readiness"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span>Readiness</span></button>
+    <button class="nav-btn" data-tab="workout"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0M5 10l2-3 5 .3 4 4.7h5M12 8l-3 6 6 2 1 5M3 19h3l3-5"/></svg><span>Allenamento</span></button>
+    <button class="nav-btn" data-tab="injuries"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v6h6v6h-6v6h-4v-6H4V9h6Z"/></svg><span>Infortuni</span></button>
+    <button class="nav-btn" data-tab="chat"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l1-4a8 8 0 1 1 4 4L4 21ZM9 10h6m-6 4h3"/></svg><span>Coach</span></button>
+  </nav>
+    <div id="garmin-badge-btn" role="button" tabindex="0" aria-label="Gestisci account Garmin">
+      <span class="account-info"><b id="user-display-name"></b><small>Garmin Connect</small></span>
+      <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"/></svg>
     </div>
     <div id="header-pill" class="pill pill-neutral hidden" title="Readiness">···</div>
   </header>
@@ -56,18 +65,21 @@
   <main id="main">
     <!-- ============ TAB READINESS ============ -->
     <section id="tab-readiness" class="tab active" aria-labelledby="readiness-title">
+      <div class="screen-title">
+        <div><h1 id="readiness-title">Readiness</h1><p id="garmin-data-date">Lettura dei dati Garmin…</p></div>
+        <button id="btn-refresh" class="btn readiness-refresh" type="button" aria-label="Aggiorna dati Garmin">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5m5 0a8 8 0 1 0-1.6 7"/></svg> <span>Aggiorna<span class="wide"> Garmin</span></span>
+        </button>
+      </div>
+      <p id="refresh-hint" class="readiness-feedback" role="status"></p>
       <div class="card readiness-hero" id="readiness-hero">
-        <div class="readiness-hero-head">
-          <div>
-            <h1 id="readiness-title">Readiness</h1>
-            <p id="garmin-data-date">Caricamento dati Garmin…</p>
-          </div>
-          <button id="btn-refresh" class="btn readiness-refresh" type="button">
-            <span aria-hidden="true">↻</span> Aggiorna Garmin
-          </button>
-        </div>
         <div class="readiness-overview">
           <div id="readiness-gauge" class="readiness-gauge" role="group" aria-label="Punteggio MyPTAI su 100">
+            <svg viewBox="0 0 180 180" aria-hidden="true">
+              <circle cx="90" cy="90" r="85" fill="none" pathLength="100" stroke="currentColor" stroke-width="4" stroke-dasharray=".22 1.78"/>
+              <circle cx="90" cy="90" r="74" fill="none" stroke="#283948" stroke-width="11"/>
+              <circle class="meter" cx="90" cy="90" r="74" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" pathLength="100" transform="rotate(-90 90 90)" stroke-dasharray="0 100"/>
+            </svg>
             <strong id="readiness-ring-score">—</strong>
             <span aria-hidden="true">/ 100</span>
           </div>
@@ -76,17 +88,33 @@
             <p id="readiness-ring-verdict">Caricamento…</p>
             <p id="readiness-quality" class="readiness-quality" hidden></p>
             <p class="readiness-garmin-score">
-              Training Readiness Garmin <strong id="garmin-training-readiness">—</strong>
+              Readiness Garmin <strong id="garmin-training-readiness">—</strong>
             </p>
             <details id="readiness-method" class="readiness-method" hidden>
-              <summary>Come viene calcolato</summary>
+              <summary>Come si calcola</summary>
               <p id="readiness-weights"></p>
             </details>
           </div>
         </div>
-        <p id="refresh-hint" class="readiness-feedback" role="status"></p>
+
         <dl id="readiness-meta" class="readiness-meta"></dl>
       </div>
+
+      <div class="card workout-day-card" id="home-workout-card">
+        <div class="workout-day-head"><h2><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0M5 10l2-3 5 .3 4 4.7h5M12 8l-3 6 6 2 1 5M3 19h3l3-5"/></svg> Allenamento</h2><span id="home-workout-tag" class="tag"></span></div>
+        <div id="home-workout-body" aria-live="polite"><p class="hint">Lettura del programma…</p></div>
+        <div class="workout-day-stats" hidden>
+          <div class="wds-item"><span>Passo /km</span><b id="home-workout-pace">—</b></div>
+          <div class="wds-item"><span>Km</span><b id="home-workout-km">—</b></div>
+          <div class="wds-item"><span>Durata</span><b id="home-workout-dur">—</b></div>
+        </div>
+        <div class="session-actions">
+          <button class="btn" id="open-session">Apri allenamento <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <button id="btn-sync-home" class="btn btn-primary" disabled hidden>Invia a Garmin</button>
+        </div>
+        <p class="hint" id="sync-home-status" role="status"></p>
+      </div>
+      <div id="home-post-run-container" hidden></div>
 
       <div class="card metrics-card" aria-labelledby="metrics-title">
         <div class="metrics-head"><h2 id="metrics-title">Metriche Garmin</h2></div>
@@ -111,61 +139,54 @@
       <!-- Card Morning Check & Fisiologia Giornaliera (Decision Engine) -->
       <div class="card morning-check-card" id="morning-check-card">
         <div class="step-head">
-          <span class="step-num">🧠</span>
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8ZM19 2v6m-3-3h6"/></svg>
           <h2 id="morning-check-title">Check del recupero</h2>
         </div>
         <p id="morning-check-explanation" class="hint">In attesa dei dati Garmin.</p>
         <div id="morning-check-action-box" class="action-box" hidden>
-          <span class="action-ico">⚡</span>
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8Z"/></svg>
           <span id="morning-check-action-text" class="action-text">—</span>
         </div>
       </div>
 
-      <div id="recent" class="card"></div>
+      <div id="recent" class="card hidden"></div>
 
-      <!-- 4) Card allenamento del giorno + SYNC TO GARMIN (verde neon) -->
-      <div class="card workout-day-card" id="home-workout-card">
-        <div class="workout-day-head">
-          <h2>🏃 Allenamento di oggi</h2>
-          <span id="home-workout-tag" class="tag"></span>
-        </div>
-        <div id="home-workout-body">
-          <p class="hint">Caricamento allenamento...</p>
-        </div>
-        <div class="workout-day-stats">
-          <div class="wds-item"><span>Passo</span><b id="home-workout-pace">—</b><small>min/km</small></div>
-          <div class="wds-item"><span>Distanza</span><b id="home-workout-km">—</b><small>km</small></div>
-          <div class="wds-item"><span>Durata</span><b id="home-workout-dur">—</b><small>min</small></div>
-        </div>
-        <button id="btn-sync-home" class="btn btn-sync-neon btn-block">⚡️ SYNC TO GARMIN</button>
-        <p class="hint" id="sync-home-status"></p>
-      </div>
-
-      <!-- 🏆 RESOCONTO & FEEDBACK POST-CORSA (Workflow 2 Deep Dive) -->
-      <div id="home-post-run-container"></div>
     </section>
 
     <!-- ============ TAB ALLENAMENTO ============ -->
     <section id="tab-workout" class="tab">
+      <div class="screen-title"><h1>Allenamento</h1></div>
+
+      <div class="card step-card" id="day-plan">
+        <h2>La seduta di oggi</h2>
+        <h3>Calendario Garmin</h3>
+        <div id="garmin-calendar-status">
+          <p class="hint">Caricamento calendario Garmin...</p>
+        </div>
+        <h3 style="margin-top:16px">Consiglio del coach</h3>
+        <div id="coach-advice">
+          <p class="hint">Caricamento consiglio...</p>
+        </div>
+      </div>
 
       <!-- STEP 1 · OBIETTIVO GARA 10K/21K -->
       <div class="card step-card">
-        <div class="step-head"><span class="step-num">1</span><h2>🎯 Obiettivo Gara</h2></div>
-        <p class="hint">Imposta l'obiettivo (10K o 21K) e il tempo target: il coach costruirà gli allenamenti per portarti al traguardo.</p>
+        <div class="step-head"><span class="step-num">1</span><h2>Obiettivo di gara</h2></div>
+        <p class="hint">Scegli la distanza e indica il tempo che vuoi ottenere in ore, minuti e secondi.</p>
         <div class="segmented">
           <button class="seg-btn" data-race="10K">10K</button>
           <button class="seg-btn" data-race="21K">21K</button>
         </div>
         <div class="time-inputs">
-          <input id="goal-h" type="number" min="0" max="5" placeholder="h" inputmode="numeric">
+          <input id="goal-h" aria-label="Ore" type="number" min="0" max="5" placeholder="h" inputmode="numeric">
           <span>:</span>
-          <input id="goal-m" type="number" min="0" max="59" placeholder="mm" inputmode="numeric">
+          <input id="goal-m" aria-label="Minuti" type="number" min="0" max="59" placeholder="mm" inputmode="numeric">
           <span>:</span>
-          <input id="goal-s" type="number" min="0" max="59" placeholder="ss" inputmode="numeric">
+          <input id="goal-s" aria-label="Secondi" type="number" min="0" max="59" placeholder="ss" inputmode="numeric">
         </div>
-        <label class="goal-date-label" for="goal-date">📅 Data della gara <small>(per la tabella "Fino alla Gara")</small></label>
+        <label class="goal-date-label" for="goal-date">Data della gara <small>(per la tabella "Fino alla gara")</small></label>
         <input id="goal-date" type="date">
-        <button id="btn-goal-save" class="btn btn-primary btn-block">💾 Salva obiettivo</button>
+        <button id="btn-goal-save" class="btn btn-primary btn-block">Salva obiettivo</button>
         <div id="goal-result" class="goal-result"></div>
         <div class="threshold-grid">
           <div class="th-item"><span class="th-val" id="goal-threshold-hr">—</span><span class="th-lab">FC soglia (bpm)</span></div>
@@ -177,13 +198,13 @@
 
       <!-- STEP 2 · GENERA TABELLA SETTIMANALE -->
       <div class="card step-card">
-        <div class="step-head"><span class="step-num">2</span><h2>📅 Genera Tabella Settimanale</h2></div>
-        <p class="hint">Scegli la durata del microciclo e i giorni di allenamento: il coach posiziona gli allenamenti solo nei giorni scelti e riposo nei giorni liberi.</p>
+        <div class="step-head"><span class="step-num">2</span><h2>Piano di allenamento</h2></div>
+        <p class="hint">Scegli la durata e i giorni in cui puoi correre. Gli altri giorni saranno di riposo.</p>
         <div class="segmented" id="table-duration">
-          <button class="seg-btn" data-dur="1w">1 Settimana</button>
-          <button class="seg-btn" data-dur="2w">2 Settimane</button>
-          <button class="seg-btn" data-dur="1m">1 Mese</button>
-          <button class="seg-btn" data-dur="race">Fino alla Gara</button>
+          <button class="seg-btn" data-dur="1w">1 settimana</button>
+          <button class="seg-btn" data-dur="2w">2 settimane</button>
+          <button class="seg-btn" data-dur="1m">1 mese</button>
+          <button class="seg-btn" data-dur="race">Fino alla gara</button>
         </div>
         <p class="hint" style="margin-top:12px">Giorni di allenamento</p>
         <div class="day-picker" id="table-days">
@@ -195,44 +216,31 @@
           <button class="day-btn" data-day="5">Sab</button>
           <button class="day-btn" data-day="6">Dom</button>
         </div>
-        <button id="btn-table-generate" class="btn btn-primary btn-block">🤖 Genera Tabella</button>
+        <button id="btn-table-generate" class="btn btn-primary btn-block">Genera tabella</button>
         <p class="hint" id="table-status"></p>
       </div>
       <div id="table-container">
       <div id="table-plan" class="card hidden">
         <div class="workout-head">
-          <h3>📅 Microciclo</h3>
-          <button id="btn-table-sync-all" class="btn btn-primary tbl-syncall">📅 Sync tutto</button>
+          <h3>Il tuo piano</h3>
+          <button id="btn-table-sync-all" class="btn btn-primary tbl-syncall">Invia tutto a Garmin</button>
         </div>
         <p class="hint" id="table-meta"></p>
         <div id="table-entries"></div>
       </div>
       </div>
 
-      <!-- STEP 3 · ALLENAMENTO OGGI & ADATTA SEDUTA -->
-      <div class="card step-card">
-        <div class="step-head"><span class="step-num">3</span><h2>📅 Allenamento Oggi & Adatta Seduta</h2></div>
-        <h3>Stato Garmin Calendar · Oggi</h3>
-        <div id="garmin-calendar-status">
-          <p class="hint">Caricamento calendario Garmin...</p>
-        </div>
-        <h3 style="margin-top:16px">🧠 Consiglio del Coach Adattivo</h3>
-        <div id="coach-advice">
-          <p class="hint">Caricamento consiglio...</p>
-        </div>
-      </div>
-
       <!-- STEP 4 · GENERATORE MANUALE CUSTOM -->
       <div class="card step-card">
-        <div class="step-head"><span class="step-num">4</span><h2>🎯 Generatore Manuale Custom</h2></div>
-        <p class="hint">Chiedi qualsiasi allenamento in linguaggio libero: il Coach lo genera e puoi caricarlo subito su Garmin.</p>
-        <textarea id="workout-request" rows="2" maxlength="1000"
+        <div class="step-head"><span class="step-num">3</span><h2>Seduta su richiesta</h2></div>
+        <p class="hint">Descrivi la corsa che hai in mente. Puoi controllare la proposta prima di inviarla a Garmin.</p>
+        <textarea id="workout-request" aria-label="Descrivi la seduta" rows="2" maxlength="1000"
                   placeholder="Es. 6x1000m in Z4 con recupero 3'"></textarea>
         <label class="toggle-row">
           <input type="checkbox" id="workout-override">
-          <span>⚡ Forza override (procedi anche con Readiness bassa)</span>
+          <span>Procedi anche con Readiness bassa</span>
         </label>
-        <button id="btn-generate" class="btn btn-primary btn-block">🤖 Genera piano</button>
+        <button id="btn-generate" class="btn btn-primary btn-block">Genera piano</button>
         <div id="workout-result" class="hidden"></div>
       </div>
 
@@ -240,14 +248,15 @@
 
     <!-- ============ TAB INFORTUNI ============ -->
     <section id="tab-injuries" class="tab">
+      <h1>Infortuni</h1>
       <div class="card">
-        <h2>🩹 Injury Lab 3.0 · Fastidi muscolari</h2>
-        <p class="hint">Tocca una <b>Card Anatomica</b>: scegli la parte esatta (es. Ginocchio Destro, Tibia, Dita del Piede) e imposta la severità 🟡🟠🔴. Il Coach genera il <b>Referto Anatomico</b> e calcola l'<b>impatto % sulla corsa</b> (integrato con "Adatta Seduta").</p>
+        <h2>Dove senti fastidio?</h2>
+        <p class="hint">Seleziona la zona, poi indica il punto preciso e l’intensità da 1 a 5. Il coach ne terrà conto quando adatti la seduta.</p>
         <div id="body-cards" class="body-cards"></div>
         <div class="legend">
-          <span class="dot dot-1"></span> 1-2 lieve 🟡
-          <span class="dot dot-3"></span> 3 medio 🟠
-          <span class="dot dot-4"></span> 4-5 forte 🔴
+          <span class="dot dot-1"></span> 1-2 lieve 
+          <span class="dot dot-3"></span> 3 medio 
+          <span class="dot dot-4"></span> 4-5 forte 
         </div>
       </div>
       <div id="injury-overview" class="card hidden"></div>
@@ -256,37 +265,42 @@
 
     <!-- ============ TAB CHAT ============ -->
     <section id="tab-chat" class="tab">
-      <div id="chat-log" class="chat-log"></div>
+      <h1>Coach</h1>
+      <div class="card coach-panel">
+        <div id="prompts">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8ZM19 2v6m-3-3h6"/></svg>
+          <h2>Su cosa lavoriamo oggi?</h2>
+          <button>Come interpreto la Readiness di oggi?</button>
+          <button>Come posso adattare la prossima corsa?</button>
+          <button>Come sono andate le ultime sedute?</button>
+        </div>
+        <div id="chat-log" class="chat-log" role="log" aria-label="Conversazione con il coach"></div>
       <div id="chat-actions" class="chat-actions hidden">
-        <button id="chat-override-yes" class="btn btn-warn">⚠️ Procedi comunque</button>
-        <button id="chat-override-no" class="btn btn-ghost">🧘 Meglio recuperare</button>
+        <button id="chat-override-yes" class="btn btn-warn">Procedi comunque</button>
+        <button id="chat-override-no" class="btn btn-ghost">Meglio recuperare</button>
       </div>
       <div class="chat-input-row">
-        <input id="chat-input" type="text" maxlength="1000" placeholder="Chiedi al tuo coach..." autocomplete="off">
-        <button id="chat-send" class="btn btn-primary">➤</button>
+        <input id="chat-input" aria-label="Messaggio" type="text" maxlength="1000" placeholder="Chiedi al tuo coach..." autocomplete="off">
+        <button id="chat-send" aria-label="Invia messaggio" class="btn btn-primary"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
       </div>
     </section>
   </main>
 
   <!-- Footer Privacy & GDPR -->
   <footer class="app-footer">
-    <button id="privacy-btn" class="footer-link">🛡️ Consenso GDPR</button>
-    <button id="terms-btn" class="footer-link">📜 Termini &amp; Disclaimer</button>
-    <button id="privacy-policy-btn" class="footer-link">🔒 Privacy Policy</button>
-    <button id="cookies-btn" class="footer-link">🍪 Cookie Policy</button>
-    <button id="delete-account-btn" class="footer-link danger">🗑️ Elimina account</button>
+    <button id="privacy-btn" class="footer-link">Consenso GDPR</button>
+    <button id="terms-btn" class="footer-link">Termini &amp; Disclaimer</button>
+    <button id="privacy-policy-btn" class="footer-link">Privacy Policy</button>
+    <button id="cookies-btn" class="footer-link">Cookie Policy</button>
+    <button id="delete-account-btn" class="footer-link danger">Elimina account</button>
     <p class="creator-sign" id="creator-sign">Creato da <a href="https://instagram.com/riccardocentofanti_" target="_blank" rel="noopener">Riccardo Centofanti (@riccardocentofanti_)</a></p>
   </footer>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="readiness"><span class="nav-ico">📊</span><span>Readiness</span></button>
-    <button class="nav-btn" data-tab="workout"><span class="nav-ico">🏃</span><span>Allenamento</span></button>
-    <button class="nav-btn" data-tab="injuries"><span class="nav-ico">🩹</span><span>Infortuni</span></button>
-    <button class="nav-btn" data-tab="chat"><span class="nav-ico">💬</span><span>Coach</span></button>
-  </nav>
+
 
   <!-- Modal aggiunta/modifica fastidio (Card Anatomica: parte esatta + severità) -->
-  <div id="modal" class="modal hidden">
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="modal-title">Segnala fastidio</h3>
       <p id="modal-card" class="hint"></p>
@@ -295,13 +309,13 @@
       <p id="modal-part" class="hint"></p>
       <label class="modal-step">2 · Severità (1-5)</label>
       <div id="severity-picker" class="severity-picker">
-        <button data-s="1">🟡 1</button><button data-s="2">🟡 2</button><button data-s="3">🟠 3</button>
-        <button data-s="4">🔴 4</button><button data-s="5">🔴 5</button>
+        <button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button>
+        <button data-s="4">4</button><button data-s="5">5</button>
       </div>
       <label class="modal-step">3 · Nota (opzionale)</label>
-      <textarea id="modal-note" rows="2" maxlength="300" placeholder="Es. dolore al polpaccio dopo le ripetute"></textarea>
+      <textarea id="modal-note" aria-label="Nota" rows="2" maxlength="300" placeholder="Es. dolore al polpaccio dopo le ripetute"></textarea>
       <div class="modal-actions">
-        <button id="modal-delete" class="btn btn-danger hidden">🗑️ Rimuovi</button>
+        <button id="modal-delete" class="btn btn-danger hidden">Rimuovi</button>
         <button id="modal-cancel" class="btn btn-ghost">Annulla</button>
         <button id="modal-save" class="btn btn-primary">Salva</button>
       </div>
@@ -309,34 +323,34 @@
   </div>
 
   <!-- Modal discrepanza Readiness vs Tabella (controllo adattivo giornaliero) -->
-  <div id="adapt-modal" class="modal hidden">
+  <div id="adapt-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3>⚠️ Discrepanza: Readiness vs Tabella</h3>
+      <h3>Discrepanza: Readiness vs Tabella</h3>
       <p id="adapt-msg" class="hint"></p>
       <div class="modal-actions">
-        <button id="adapt-btn" class="btn btn-primary">🔄 Adatta Allenamento di Oggi</button>
-        <button id="override-btn" class="btn btn-warn">⚡️ Mantieni Originale (Override)</button>
+        <button id="adapt-btn" class="btn btn-primary">Adatta Allenamento di Oggi</button>
+        <button id="override-btn" class="btn btn-warn">Mantieni Originale (Override)</button>
       </div>
     </div>
   </div>
 
   <!-- Modal Adatta Seduta: cambiamenti consigliati dal Coach (opzionali) -->
-  <div id="advice-modal" class="modal hidden">
+  <div id="advice-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3 id="advice-modal-title">🧠 Cambiamenti Consigliati dal Coach (Opzionali)</h3>
+      <h3 id="advice-modal-title">Cambiamenti Consigliati dal Coach (Opzionali)</h3>
       <p class="hint">Seduta di oggi: <b id="advice-modal-name"></b></p>
       <div id="advice-modal-detail" class="hint"></div>
       <div class="modal-actions">
-        <button id="advice-apply-btn" class="btn btn-primary">🔄 Applica Modifica Consigliata</button>
-        <button id="advice-keep-btn" class="btn btn-ghost">❌ Mantieni Originale</button>
+        <button id="advice-apply-btn" class="btn btn-primary">Applica Modifica Consigliata</button>
+        <button id="advice-keep-btn" class="btn btn-ghost">Mantieni Originale</button>
       </div>
     </div>
   </div>
 
   <!-- Modal Informativa Privacy / Consenso GDPR (primo onboarding) -->
-  <div id="privacy-modal" class="modal hidden">
+  <div id="privacy-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3 class="modal-title">🛡️ Informativa Privacy &amp; Consenso (GDPR)</h3>
+      <h3 class="modal-title">Informativa Privacy &amp; Consenso (GDPR)</h3>
       <div class="privacy-body">
         <p><b>MyPTAI</b> — Coach personale basato sui dati reali Garmin.</p>
         <p>Per fornirti il coaching, il server elabora i tuoi dati biometrici Garmin
@@ -350,18 +364,18 @@
       </div>
       <label class="privacy-consent">
         <input type="checkbox" id="privacy-check">
-        <span>☑️ Ho letto ed accetto i <a href="#" data-legal="terms">Termini di Servizio</a>, l'<a href="#" data-legal="privacy">Informativa Privacy (GDPR)</a> ed il <a href="#" data-legal="terms">Disclaimer Medico</a>.</span>
+        <span>Ho letto ed accetto i <a href="#" data-legal="terms">Termini di Servizio</a>, l'<a href="#" data-legal="privacy">Informativa Privacy (GDPR)</a> ed il <a href="#" data-legal="terms">Disclaimer Medico</a>.</span>
       </label>
       <div class="modal-actions">
-        <button id="privacy-accept" class="btn btn-primary" disabled>✅ Accetto e continua</button>
+        <button id="privacy-accept" class="btn btn-primary" disabled>Accetto e continua</button>
       </div>
     </div>
   </div>
 
   <!-- Modal conferma eliminazione account (Diritto all'oblio, Art. 17 GDPR) -->
-  <div id="delete-modal" class="modal hidden">
+  <div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3>🗑️ Elimina account e dati</h3>
+      <h3>Elimina account e dati</h3>
       <div class="privacy-body">
         <p>Questa azione cancella <b>definitivamente</b> dal server: infortuni,
         obiettivo di gara, tabella allenamenti, piani generati e consenso
@@ -370,13 +384,13 @@
       </div>
       <div class="modal-actions">
         <button id="delete-cancel" class="btn btn-ghost">Annulla</button>
-        <button id="delete-confirm" class="btn btn-danger">🗑️ Elimina definitivamente</button>
+        <button id="delete-confirm" class="btn btn-danger">Elimina definitivamente</button>
       </div>
     </div>
   </div>
 
   <!-- Modal documenti legali consultabili (Termini / Privacy / Cookie) -->
-  <div id="legal-modal" class="modal hidden">
+  <div id="legal-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="legal-title" class="modal-title">Documento</h3>
       <div id="legal-content" class="privacy-body legal-scroll"></div>
@@ -387,15 +401,15 @@
   </div>
 
   <!-- Modal Gestione Account: profilo attivo, switch 1-tap, nuovo account, logout -->
-  <div id="account-modal" class="modal hidden">
+  <div id="account-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box acct-box">
       <div class="acct-head">
-        <h3>👤 Gestione Account</h3>
+        <h3>Gestione Account</h3>
         <button id="acct-close-btn" class="acct-x" aria-label="Chiudi" title="Chiudi">✕</button>
       </div>
       <!-- a) Card Profilo Attivo (Email · Nome · VO2max dell utente connesso) -->
       <div class="acct-active">
-        <div class="acct-active-ico">🏃</div>
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"/></svg>
         <div class="acct-active-info">
           <div class="acct-active-name" id="acct-active-name">—</div>
           <div class="acct-active-mail" id="acct-active-email">—</div>
@@ -403,17 +417,17 @@
         </div>
       </div>
       <!-- b) Account salvati sul dispositivo: cambio rapido in 1 tap -->
-      <label class="modal-step">🔄 I Tuoi Account</label>
+      <label class="modal-step">I Tuoi Account</label>
       <div id="acct-list" class="acct-list"></div>
       <!-- c) Collega un secondo account Garmin -->
-      <button id="acct-add-btn" class="btn btn-ghost btn-block acct-btn">➕ Collega Nuovo Account Garmin</button>
+      <button id="acct-add-btn" class="btn btn-ghost btn-block acct-btn">Collega Nuovo Account Garmin</button>
       <!-- d) Logout: pulisce la sessione e torna alla schermata di login -->
-      <button id="acct-logout-btn" class="btn btn-danger btn-block acct-btn">🚪 Disconnetti / Esci</button>
+      <button id="acct-logout-btn" class="btn btn-danger btn-block acct-btn">Disconnetti / Esci</button>
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" role="status" class="toast hidden"></div>
 
-  <script src="/js/app.js?v=101"></script>
+  <script src="/js/app.js?v=102"></script>
 </body>
 </html>

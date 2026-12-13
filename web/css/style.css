@@ -1,343 +1,119 @@
-/* =============================================================================
-   MyPTAI PWA - tema scuro, mobile-first
-   ============================================================================= */
+/* MyPTAI · schermate e navigazione */
 :root {
-  /* Master Ibrido V33 · Glassmorphism dark */
-  --bg: #0d1420;            /* Onyx black */
-  --bg-soft: #141d2f;
-  --card: #131b2e;          /* Navy card */
-  --card-2: #1a2440;
-  --border: rgba(148, 163, 184, 0.16);
-  --text: #e6eaf2;
-  --text-dim: #8b95a7;
-  --accent: #4f8cff;
-  --green: #22c55e;
-  --amber: #f59e0b;
-  --red: #ef4444;
-  --glass: rgba(19, 27, 46, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.09);
-  --neon-glow: 0 0 24px rgba(79, 140, 255, 0.14), 0 8px 32px rgba(0, 0, 0, 0.35);
-  --radius: 16px;
-  --nav-h: 64px;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+  --bg:#0a1018; --bg-soft:#0c1420; --card:#131e2c; --card-2:#1d2c3e;
+  --glass:#121c29; --border:#2a3848; --glass-border:var(--border);
+  --text:#f4f8ff; --text-dim:#adbed0; --readiness-muted:var(--text-dim);
+  --accent:#8fcaff; --green:#77edc3; --amber:#ffd089; --red:#ff9097;
+  --radius:22px; --nav-h:68px; --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --gap:clamp(12px,1.5vw,20px); --pad:clamp(16px,2.1vw,28px);
 }
-
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-html, body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.45;
-  min-height: 100vh;
-  overscroll-behavior-y: none;
-}
-
-body { padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 40px); }
-
-/* ---------- header ---------- */
-.app-header {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: calc(12px + var(--safe-top)) 16px calc(10px + var(--safe-bottom) * 0.3);
-  background: rgba(13, 20, 32, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--glass-border);
-}
-.header-brand { display: flex; align-items: center; gap: 10px; }
-.user-display-name {
-  font-size: 11px; color: var(--text-dim); letter-spacing: .2px;
-  max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-/* Logo ufficiale MyPTAI (SVG neon) nell'header navbar: altezza fissa, larghezza auto */
-.brand-logo-img {
-  height: 27px; width: auto; flex-shrink: 0;
-  border-radius: 8px;
-  filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.35));
-  animation: logoGlow 2.6s ease-in-out infinite;
-}
-@keyframes logoGlow {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.28)); }
-  50% { filter: drop-shadow(0 0 16px rgba(0, 210, 255, 0.5)); }
-}
-/* Logo testuale "M PT AI" con linea pulse neon nella gamba centrale della M */
-.brand-logo-text {
-  display: inline-flex; align-items: baseline;
-  font-weight: 900; letter-spacing: .5px; font-size: 21px;
-  color: var(--text); text-shadow: 0 0 18px rgba(79, 140, 255, 0.35);
-}
-.logo-m {
-  position: relative; display: inline-block;
-  font-size: 26px; line-height: 1;
-  background: linear-gradient(180deg, #38bdf8 20%, #4f8cff 60%, #a78bfa 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-/* linea pulse: gamba centrale della M (barra verticale 2px) */
-.logo-pulse {
-  position: absolute; left: 50%; top: 10%; bottom: 8%; width: 2.5px;
-  transform: translateX(-50%); border-radius: 99px;
-  background: linear-gradient(180deg, #7dd3fc, #38bdf8);
-  box-shadow: 0 0 10px #38bdf8, 0 0 22px #38bdf8;
-  animation: logoPulse 2s ease-in-out infinite;
-}
-@keyframes logoPulse {
-  0%, 100% { opacity: .55; box-shadow: 0 0 6px #38bdf8, 0 0 14px #38bdf8; }
-  50% { opacity: 1; box-shadow: 0 0 12px #38bdf8, 0 0 30px #38bdf8; }
-}
-.logo-rest { font-size: 21px; color: #e6eaf2; }
-/* Badge GARMIN CONNECTED (verde neon) — cliccabile (apre Gestione Account) */
-.garmin-badge {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px;
-  color: #4ade80;
-  background: rgba(34, 197, 94, 0.10);
-  border: 1px solid rgba(34, 197, 94, 0.45);
-  border-radius: 999px; padding: 5px 11px;
-  box-shadow: 0 0 14px rgba(34, 197, 94, 0.25), inset 0 0 10px rgba(34, 197, 94, 0.08);
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-  user-select: none;
-}
-.garmin-badge:hover, .garmin-badge:focus-visible {
-  transform: translateY(-1px);
-  background: rgba(34, 197, 94, 0.18);
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.45), inset 0 0 12px rgba(34, 197, 94, 0.12);
-  outline: none;
-}
-.garmin-badge:active { transform: translateY(0); }
-@media (max-width: 430px) {
-  .app-header { gap: 8px; }
-  .header-brand { min-width: 0; }
-  .garmin-badge { flex-shrink: 0; padding-inline: 8px; letter-spacing: .55px; }
-}
-.garmin-dot {
-  width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
-  box-shadow: 0 0 8px #22c55e, 0 0 16px #22c55e;
-  animation: dotPulse 1.6s ease-in-out infinite;
-}
-@keyframes dotPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .45; transform: scale(.72); }
-}
-
-.pill {
-  font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid var(--border);
-}
-.pill-green { background: rgba(34,197,94,.15); color: var(--green); border-color: rgba(34,197,94,.4); }
-.pill-amber { background: rgba(245,158,11,.15); color: var(--amber); border-color: rgba(245,158,11,.4); }
-.pill-red   { background: rgba(239,68,68,.15);  color: var(--red);   border-color: rgba(239,68,68,.4); }
-.pill-neutral { color: var(--text-dim); }
-
-/* ---------- main / tabs ---------- */
-main { max-width: 560px; margin: 0 auto; padding: 16px 14px; }
-/* Buffer inferiore: il footer fluido (position: relative) e la nav fissa non
-   devono sovrapporsi alle card biometriche (griglia, allenamento, ecc.). */
-.app-container, main, .dashboard-view { padding-bottom: 110px !important; }
-.tab { display: none; animation: fadeIn .25s ease; }
-.tab.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-.card {
-  background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--neon-glow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  padding: 16px;
-  margin-bottom: 14px;
-}
-/* ---------- Sezione Allenamenti: stile unificato al tema Readiness ----------
-   (sfondo #131b2e + blur 16px, bordo blu neon, glow 0 0 24px) */
-#tab-workout .card {
-  background: #131b2e;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(79, 140, 255, 0.18);
-  box-shadow: 0 0 24px rgba(79, 140, 255, 0.14);
-}
-/* ---------- Sezione Allenamento: 4 Step sequenziali ---------- */
-.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.step-head h2 { margin: 0; font-size: 17px; }
-.step-num {
-  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #00d2ff, #0099cc);
-  color: #04121f; font-weight: 900; font-size: 14px;
-  box-shadow: 0 0 16px rgba(0, 210, 255, 0.55), 0 4px 14px rgba(0, 210, 255, 0.35);
-}
-.step-card { scroll-margin-top: 12px; }
-.card h2 { font-size: 16px; margin-bottom: 10px; }
-.card h3 { font-size: 14px; margin-bottom: 8px; color: var(--text-dim); }
-
-.hidden { display: none !important; }
-.hint { font-size: 12px; color: var(--text-dim); margin: 6px 0; }
-
-/* ---------- buttons ---------- */
-.btn {
-  border: none; border-radius: 12px; padding: 12px 16px;
-  font-size: 14px; font-weight: 600; cursor: pointer;
-  color: var(--text); background: var(--card-2);
-  transition: filter .15s, transform .05s;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-}
-.btn:active { transform: scale(.97); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-block { width: 100%; margin-top: 10px; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-warn { background: var(--amber); color: #111; }
-.btn-danger { background: var(--red); color: #fff; }
-.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
-.spin {
-  display: inline-block; width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
-  animation: rot .7s linear infinite;
-}
-@keyframes rot { to { transform: rotate(360deg); } }
-
-.readiness-hero, .metrics-card, .karvonen-card {
-  --readiness-muted: #a9bbce;
-  background: #121d2d;
-  border: 1px solid #293a4e;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
-}
-.readiness-hero {
-  --readiness-tint: #a9bbce;
-  background: radial-gradient(ellipse at 16% 36%, #183c3d 0%, transparent 62%), #131f31;
-  padding: clamp(15px, 4vw, 26px);
-}
-.readiness-hero[data-level="green"] { --readiness-tint: #78ecbb; }
-.readiness-hero[data-level="amber"] { --readiness-tint: #fac782; }
-.readiness-hero[data-level="red"] { --readiness-tint: #fda5ad; }
-.readiness-hero-head {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
-}
-.readiness-hero-head h1 {
-  font-size: clamp(26px, 6vw, 36px); font-weight: 760; line-height: 1.12; letter-spacing: -.045em;
-}
-#garmin-data-date { color: var(--readiness-muted); margin-top: 6px; font-size: .79rem; }
-.readiness-refresh {
-  min-height: 44px; padding: 8px 13px; font-size: .83rem; white-space: nowrap;
-  background: #b2f3da; color: #0b2a25; border: 1px solid transparent;
-}
-.readiness-refresh > span[aria-hidden] { font-size: 1.17rem; line-height: 1; }
-.readiness-refresh:hover:not(:disabled) { background: #d1f9e9; }
-.readiness-refresh .spin { border-color: #0b2a253f; border-top-color: #0b2a25; }
-.readiness-overview {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
-  gap: clamp(14px, 5vw, 26px); margin-top: 21px;
-}
-.readiness-gauge {
-  --gauge-progress: 0%;
-  position: relative; isolation: isolate; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  width: clamp(93px, 26vw, 142px); aspect-ratio: 1; border-radius: 50%;
-  background: conic-gradient(var(--readiness-tint) var(--gauge-progress), #304457 0);
-  font-variant-numeric: tabular-nums;
-}
-.readiness-gauge::before {
-  position: absolute; inset: 6px; z-index: -1; background: #152638; border-radius: 50%; content: "";
-}
-.readiness-gauge strong { color: #f3fbff; font-size: clamp(27px, 8vw, 48px); line-height: 1.04; letter-spacing: -.06em; }
-.readiness-gauge span { color: var(--readiness-muted); font-size: .73rem; margin-top: 2px; }
-.readiness-caption { color: var(--readiness-muted); font-size: .79rem; }
-#readiness-ring-verdict {
-  margin: 2px 0 6px; color: var(--readiness-tint);
-  font-size: clamp(19px, 5vw, 26px); font-weight: 760; letter-spacing: -.025em; line-height: 1.15;
-}
-.readiness-quality { color: #ffd5a1; font-size: .78rem; margin-bottom: 7px; }
-.readiness-garmin-score { color: var(--readiness-muted); font-size: .79rem; }
-.readiness-garmin-score strong { color: var(--text); margin-left: 4px; white-space: nowrap; }
-.readiness-method, .karvonen-zones { color: var(--readiness-muted); font-size: .78rem; }
-.readiness-method { margin-top: 6px; }
-.readiness-method summary, .karvonen-zones summary {
-  width: fit-content; color: #c0dbef; cursor: pointer; padding: 4px 0;
-}
-.readiness-method p { margin-top: 4px; max-width: 38ch; }
-.readiness-feedback { color: var(--readiness-muted); font-size: .81rem; margin-top: 12px; }
-.readiness-feedback:empty { margin: 0; }
-.readiness-feedback[data-status="partial"], .readiness-feedback[data-status="error"] { color: #ffd5a1; }
-.readiness-feedback[data-status="ok"] { color: #adf2d6; }
-.readiness-meta, .metrics-context, .acwr-values {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-}
-.readiness-meta, .metrics-context {
-  border-top: 1px solid #314253; margin-top: 15px; padding-top: 13px;
-}
-.readiness-meta dt, .metrics-context dt, .acwr-values dt { color: var(--readiness-muted); font-size: .75rem; }
-.readiness-meta dd, .metrics-context dd, .acwr-values dd {
-  color: #edf4fc; font-size: .96rem; font-weight: 710; font-variant-numeric: tabular-nums;
-}
-.metrics-context small { display: block; color: var(--readiness-muted); font-size: .68rem; font-weight: 400; }
-.metrics-head { margin-bottom: 11px; }
-.metrics-head h2 { margin: 0; font-size: 17px; letter-spacing: -.014em; }
-.metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.metric-tile {
-  border-radius: 11px; padding: 10px 11px; min-height: 90px; background: #19283b;
-  border: 1px solid #2b3e52; border-top: 2px solid var(--metric-tint);
-}
-.metric-tile:nth-child(1) { --metric-tint: #b7b1f2; }
-.metric-tile:nth-child(2) { --metric-tint: #92cafa; }
-.metric-tile:nth-child(3) { --metric-tint: #87dbbf; }
-.metric-tile:nth-child(4) { --metric-tint: #efa7ac; }
-.mt-name { color: #c4d3e3; font-size: .77rem; }
-.mt-value {
-  color: #f5f9ff; font-size: clamp(20px, 5.4vw, 26px); line-height: 1.2;
-  font-weight: 760; letter-spacing: -.026em; font-variant-numeric: tabular-nums; margin-top: 3px;
-}
-.mt-detail { display: block; color: var(--readiness-muted); font-size: .73rem; margin-top: 3px; font-weight: 400; }
-
-@media (min-width: 760px) {
-  main:has(#tab-readiness.active) { max-width: 1020px; }
-  #tab-readiness.active {
-    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: start; gap: 14px;
-  }
-  #tab-readiness > .card { margin: 0; }
-  .readiness-hero, .metrics-card, #home-post-run-container { grid-column: 1 / -1; }
-  .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-/* ---------- card allenamento del giorno + SYNC verde neon ---------- */
-.workout-day-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-.workout-day-head h2 { font-size: 16px; margin: 0; }
-.workout-day-name { font-size: 15.5px; font-weight: 800; color: #fff; }
-.workout-day-stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  margin: 12px 0 4px;
-}
-.wds-item {
-  text-align: center; border-radius: 12px; padding: 9px 4px;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
-}
-.wds-item span { display: block; font-size: 9.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .5px; }
-.wds-item b { display: block; font-size: 17px; font-weight: 900; color: #fff; margin: 2px 0 1px; }
-.wds-item small { font-size: 9.5px; color: var(--text-dim); }
-.btn-sync-neon {
-  margin-top: 12px;
-  background: linear-gradient(135deg, #16a34a, #22c55e);
-  color: #04120a; font-weight: 900; letter-spacing: .6px;
-  border: 1px solid rgba(74, 222, 128, 0.6);
-  box-shadow: 0 0 22px rgba(34, 197, 94, 0.45), 0 4px 16px rgba(34, 197, 94, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
-}
-.btn-sync-neon:active { box-shadow: 0 0 10px rgba(34, 197, 94, 0.35); }
-
-.comp-row { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
-.comp-row .comp-name { width: 124px; color: var(--text-dim); flex-shrink: 0; font-size: 11px; line-height: 1.25; }
-.comp-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; }
-.comp-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .6s; }
-.comp-row .comp-val { width: 38px; text-align: right; font-weight: 700; }
-
-.meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.meta-cell { background: var(--bg-soft); border-radius: 12px; padding: 10px 8px; text-align: center; }
-.meta-cell .v { font-size: 15px; font-weight: 700; }
-.meta-cell .k { font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .4px; }
-
+* {margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html {background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;scroll-padding-top:95px}
+body {min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 22px);background:radial-gradient(ellipse at 18% 0%,#12253477,transparent 58%)}
+button,input,textarea {font:inherit;color:inherit;min-width:0}
+button,summary,[role=button] {cursor:pointer;touch-action:manipulation}
+button {border:0;background:none}
+button:disabled {cursor:default}
+:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+a,summary {color:var(--accent)}
+.glyph {width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.hidden,[hidden] {display:none!important}
+.app-header {position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--safe-top)) max(16px,(100% - 1120px)/2) 12px;background:#0a1018ee;border-bottom:1px solid #ffffff12;backdrop-filter:blur(20px)}
+.header-brand,.entry-cover img {height:40px;width:144px;overflow:hidden}
+.header-brand img,.entry-cover img {display:block;width:182px;height:auto;margin:-5px 0 0 -7px;mix-blend-mode:lighten}
+#garmin-badge-btn {display:flex;align-items:center;gap:12px;min-height:44px;border-radius:12px}
+.account-info {display:grid;text-align:right;font-size:14px;line-height:1.35}
+.account-info b {max-width:clamp(120px,16vw,210px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-info small {color:var(--text-dim);font-size:11px}
+#garmin-badge-btn .glyph {width:36px;height:36px;padding:8px;color:var(--green);background:#143132;border:1px solid #23514d;border-radius:50%}
+.bottom-nav {position:fixed;inset:auto 0 0;display:flex;height:calc(var(--nav-h) + var(--safe-bottom));padding:6px 4px calc(5px + var(--safe-bottom));background:#0d1521;border-top:1px solid var(--border)}
+.nav-btn {flex:1;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:5px;color:var(--text-dim);font-weight:600;font-size:clamp(10px,2.9vw,12px);border-radius:13px}
+.nav-btn.active {background:#15302f;color:var(--green)}
+main,.app-footer {width:min(1120px,100% - 28px);margin:auto}
+main {padding:clamp(20px,3vw,36px) 0}
+.tab {display:none;overflow-wrap:anywhere}
+.tab.active {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.tab > *, .card > * {min-width:0}
+.screen-title {display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1}
+h1,h2,h3,.mt-value,.readiness-meta dd,.workout-day-name {letter-spacing:-.035em;line-height:1.16;font-weight:700}
+h1 {font-size:clamp(29px,4vw,42px);letter-spacing:-.055em}
+h2 {font-size:clamp(18px,2vw,21px)}
+h3 {font-size:16px;margin:12px 0 8px}
+#garmin-data-date,.hint {font-size:14px;color:var(--text-dim);margin-top:7px;line-height:1.55}
+.card,.metric-tile {padding:var(--pad);background:linear-gradient(130deg,#162231,#111b29);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 6px 24px #02061025}
+.step-head,.workout-day-head h2 {display:flex;align-items:center;gap:10px}
+.step-num {color:var(--green);font-weight:700;background:#73f4c017;border-radius:9px;min-width:30px;text-align:center;padding:4px}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-size:14px;font-weight:650;line-height:1.25;padding:11px 16px;background:var(--card-2);transition:filter .15s,transform .15s}
+.btn:active:not(:disabled) {transform:scale(.98)}
+.btn:disabled {opacity:.55}
+.btn-block {width:100%;margin-top:14px}
+.btn-primary,.readiness-refresh,.btn-sync-neon {background:var(--green);color:#08241f}
+.btn-danger {color:#ffabb2;background:#48252f}
+.btn-ghost {color:var(--text);border:1px solid #415166;background:transparent}
+.btn-warn {background:var(--amber);color:#241505}
+.spin {width:16px;height:16px;border:2px solid #0a16163a;border-top-color:currentColor;border-radius:50%;animation:rot .75s linear infinite}
+@keyframes rot {to{transform:rotate(360deg)}}
+.readiness-refresh {flex:none}
+.readiness-refresh .glyph {width:18px}
+.readiness-feedback {grid-column:1/-1;color:var(--green);font-size:14px}
+.readiness-feedback:empty,.tag:empty,#sync-home-status:empty,.goal-result:empty,#home-post-run-container:empty {display:none}
+.readiness-feedback:is([data-status=partial],[data-status=error]),.readiness-quality {color:var(--amber)}
+.readiness-hero {--tint:#adbed0;display:flex;flex-direction:column;justify-content:center;gap:20px;background:radial-gradient(ellipse at 15% 30%,#19545266,transparent 67%),linear-gradient(120deg,#132935,#132030);border-color:#2a444d}
+.readiness-hero[data-level=green] {--tint:var(--green)}
+.readiness-hero[data-level=amber] {--tint:var(--amber)}
+.readiness-hero[data-level=red] {--tint:var(--red)}
+.readiness-overview {display:flex;align-items:center;gap:clamp(14px,2.6vw,36px);flex:1}
+.readiness-gauge {position:relative;display:grid;place-content:center;text-align:center;width:34%;max-width:176px;flex:none;aspect-ratio:1;container-type:inline-size}
+.readiness-gauge svg {position:absolute;inset:0;width:100%;color:var(--tint)}
+.readiness-gauge circle:first-child {opacity:.55}
+.meter {transition:stroke-dasharray .5s ease}
+.readiness-gauge strong {font-size:clamp(20px,26cqi,48px);font-weight:720;letter-spacing:-.06em;line-height:1.14}
+.readiness-gauge span {font-size:clamp(10px,8cqi,14px);color:var(--text-dim)}
+.readiness-caption {text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:11px;color:#c3d6e0}
+#readiness-ring-verdict {font-size:clamp(22px,2.35vw,32px);font-weight:720;letter-spacing:-.045em;line-height:1.1;margin:7px 0;color:var(--tint)}
+.readiness-quality,.readiness-method,.readiness-garmin-score {font-size:13px;line-height:1.5}
+.readiness-method {margin-top:6px;color:var(--text-dim)}
+.readiness-method summary {color:#ccdae5;padding-block:4px}
+.readiness-method p {max-width:42ch}
+.readiness-meta,.metrics-context,.acwr-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}
+.readiness-meta,.metrics-context {padding-top:16px;border-top:1px solid #ffffff21}
+.readiness-meta dt,.metrics-context dt,.acwr-values dt {color:var(--text-dim);font-size:13px}
+.readiness-meta dd,.metrics-context dd,.acwr-values dd {font-size:clamp(16px,1.7vw,21px);margin-top:3px;font-weight:650;letter-spacing:-.025em}
+.metrics-card,#home-post-run-container,#recent {grid-column:1/-1}
+#home-post-run-container {scroll-margin-top:16px}
+.metrics-card {border:none;background:none;box-shadow:none;padding:6px 0 0}
+.metrics-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:14px 0}
+.metric-tile {--tone:#c4aeff;padding:clamp(14px,1.65vw,22px);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--tone) 9%,transparent),transparent 90%),var(--glass)}
+.metric-tile:nth-child(2) {--tone:#8ecbff}
+.metric-tile:nth-child(3) {--tone:var(--green)}
+.metric-tile:nth-child(4) {--tone:#ff9daa}
+.mt-name {display:flex;align-items:center;gap:8px;color:var(--tone);font-weight:600;font-size:14px}
+.mt-value {font-size:clamp(24px,3vw,36px);margin-top:14px;letter-spacing:-.045em}
+.mt-detail,.metrics-context small {display:block;font-size:13px;color:var(--text-dim);font-weight:400;line-height:1.35;letter-spacing:normal;margin-top:5px}
+.metrics-context {padding:12px var(--pad);background:#111c29;border:1px solid var(--border);border-radius:16px}
+.metrics-context > div {display:flex;align-items:center;gap:10px;justify-content:center}
+.metrics-context dd {font-size:17px}
+.metrics-context div+div {border-left:1px solid var(--border)}
+.metrics-head {margin-bottom:14px}
+.workout-day-card {display:flex;flex-direction:column;gap:14px;isolation:isolate;position:relative;overflow:hidden}
+.workout-day-card:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#121d2c 4%,#121d2cce 44%,#121d2c42),linear-gradient(0deg,#101827 0%,transparent 80%),url("/img/track.svg?v=102") right center/cover}
+.workout-day-head,.session-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.workout-day-head h2 {color:#cde2f7;font-size:16px;font-weight:600}
+.workout-day-head .glyph {color:var(--green)}
+#home-workout-tag {background:#101f2fd9;color:#b9ffdd;border:1px solid #89eec751;font-size:12px}
+#home-workout-body {margin-block:auto}
+.workout-day-name {font-size:clamp(23px,2.1vw,30px);text-wrap:balance}
+#home-workout-body .hint {color:#d5e0ec;max-width:36ch}
+.workout-day-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wds-item span {display:block;color:#c3d1e0;font-size:12px}
+.wds-item b {font-weight:650;font-size:18px}
+.session-actions .btn {padding:11px 13px;flex:1 1 auto}
+#open-session {background:#263b4d;color:#eef8ff;border:1px solid #ffffff2b}
+#open-session:only-child,#open-session:has(+ [hidden]) {flex:none}
+#open-session .glyph {width:16px}
+#btn-sync-home:disabled {opacity:1;color:var(--green);background:#143232}
 .act-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
@@ -372,20 +148,6 @@ textarea:focus, input:focus { outline: none; border-color: var(--accent); }
 .phase .p-tag { font-weight: 700; color: var(--accent); text-transform: uppercase; font-size: 11px; }
 .phase .p-detail { color: var(--text-dim); font-size: 12px; }
 .sync-ok { color: var(--green); font-weight: 700; }
-/* v88: ⚡️ Modalità Adattiva Giorno per Giorno (badge dinamico live 15 metriche) */
-.adaptive-mode-badge {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #a5f3fc;
-  background: rgba(56, 189, 248, .08);
-  border: 1px solid rgba(56, 189, 248, .35);
-  box-shadow: 0 0 14px rgba(56, 189, 248, .12) inset;
-}
-.sync-err { color: var(--red); font-weight: 600; }
-
 /* ---------- 🏆 Resoconto & Feedback Post-Corsa (v66) ---------- */
 /* 🏆 Card Resoconto Post-Corsa (v76): glassmorphism scuro #131b2e + bordo neon */
 #home-post-run-container { display: block; }
@@ -774,117 +536,6 @@ textarea:focus, input:focus { outline: none; border-color: var(--accent); }
 .chat-input-row input { flex: 1; }
 .chat-input-row .btn { width: 46px; padding: 0; }
 
-/* ---------- Onboarding / login (connetti Garmin) ---------- */
-.login-screen {
-  position: fixed; inset: 0; z-index: 100;
-  background: radial-gradient(1200px 600px at 50% -10%, rgba(56,189,248,.12), transparent),
-              linear-gradient(160deg, #0e1117 0%, #0a0d13 100%);
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
-  overflow-y: auto;
-}
-.login-box {
-  width: 100%; max-width: 380px;
-  background: rgba(22, 27, 38, .92);
-  border: 1px solid rgba(56, 189, 248, .25);
-  border-radius: 20px;
-  padding: 28px 24px;
-  box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(56,189,248,.06) inset;
-  text-align: left;
-}
-/* Hero immagine onboarding: logo ufficiale MyPTAI (SVG wide 800x240) */
-.hero-img-constrained {
-  max-width: 240px;
-  width: 100%;
-  height: auto;
-  max-height: 110px;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 18px auto;
-  border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(0, 210, 255, 0.25);
-}
-.login-box h2 {
-  font-size: 21px; margin-bottom: 6px; text-align: center;
-  background: linear-gradient(90deg, #38bdf8, #a78bfa);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-/* ===== LOCK TIPOGRAFIA ONBOARDING (regole immutabili) =====
-   !important: nessun stile inline/JS può sovrascrivere la tipografia dell'onboarding */
-.modal-title {
-  font-size: 1.4rem !important;
-  font-weight: 700 !important;
-  color: #ffffff !important;
-  text-align: center;
-  margin-bottom: 8px;
-}
-.login-subtitle {
-  font-size: 0.92rem !important;
-  font-weight: 400 !important;
-  color: #94a3b8 !important;
-  text-align: center;
-  line-height: 1.5 !important;
-  margin-bottom: 20px;
-}
-.login-label {
-  display: block; font-size: 12px; font-weight: 600; color: var(--text-mid);
-  margin: 14px 0 6px; letter-spacing: .3px;
-}
-.login-box input {
-  width: 100%; padding: 12px 14px;
-  background: rgba(10, 13, 20, .7);
-  border: 1px solid rgba(148, 163, 184, .25);
-  border-radius: 12px;
-  color: var(--text); font-size: 14px;
-  text-align: left; letter-spacing: normal;
-}
-.login-box input:focus {
-  border-color: rgba(56, 189, 248, .7);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, .15);
-  outline: none;
-}
-.login-err { color: var(--red); font-size: 13px; margin-top: 12px; font-weight: 600; text-align: center; }
-.login-err.amber { color: #fbbf24; } /* avviso rate limit (429): ambra, non rosso */
-.login-note {
-  font-size: 12px; color: var(--text-dim); margin-top: 16px;
-  text-align: center; line-height: 1.5;
-}
-.login-box .btn { margin-top: 18px; }
-
-/* ---------- Footer Privacy & GDPR ---------- */
-.app-footer {
-  position: fixed; left: 0; right: 0;
-  bottom: calc(var(--nav-h) + var(--safe-bottom));
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px;
-  padding: 8px 12px calc(var(--safe-bottom) + 6px);
-  font-size: 11px; z-index: 5;
-  background: linear-gradient(transparent, var(--bg) 65%);
-  pointer-events: none;
-}
-/* Footer fluido: staccato dalle card biometriche e dalla nav bar inferiore */
-.footer, .app-footer, .creator-sign {
-  position: relative !important;
-  margin-top: 32px !important;
-}
-.app-footer .footer-link { pointer-events: auto; }
-.footer-link {
-  background: none; border: none; color: var(--text-dim);
-  font-size: 11px; text-decoration: underline; cursor: pointer;
-  padding: 4px 6px; font-family: inherit;
-}
-/* Firma del founder (link Instagram) */
-.creator-sign {
-  flex-basis: 100%; text-align: center;
-  margin: 8px 0 0; padding-top: 6px;
-  border-top: 1px solid rgba(255,255,255,.07);
-  color: var(--text-dim); font-size: 10.5px;
-  pointer-events: auto;
-}
-.creator-sign a {
-  color: var(--accent); text-decoration: none; font-weight: 600;
-}
-.footer-link.danger { color: #f87171; }
-
 /* ---------- Privacy / GDPR ---------- */
 .privacy-body { text-align: left; font-size: 13px; color: var(--text-mid); line-height: 1.55; }
 .privacy-body p { margin: 0 0 10px; }
@@ -910,25 +561,6 @@ textarea:focus, input:focus { outline: none; border-color: var(--accent); }
   box-shadow: 0 6px 24px rgba(0,0,0,.5);
   animation: fadeIn .2s ease;
 }
-
-/* ---------- bottom nav ---------- */
-.bottom-nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: flex; justify-content: space-around;
-  background: rgba(13, 20, 32, 0.78); backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--glass-border);
-  padding-bottom: var(--safe-bottom);
-  height: calc(var(--nav-h) + var(--safe-bottom));
-}
-.nav-btn {
-  flex: 1; background: none; border: none; color: var(--text-dim);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
-}
-.nav-btn .nav-ico { font-size: 20px; filter: grayscale(.5); opacity: .8; }
-.nav-btn.active { color: var(--accent); }
-.nav-btn.active .nav-ico { filter: none; opacity: 1; }
 
 /* ---------- Carico e zone cardio ---------- */
 .acwr-values > div { background: #19283b; border-radius: 10px; padding: 8px; }
@@ -958,28 +590,146 @@ textarea:focus, input:focus { outline: none; border-color: var(--accent); }
   font-weight: 800;
   color: #ffffff;
 }
-/* ---------- Morning Check Card ---------- */
-.morning-check-card {
-  margin-top: 14px;
-  background: linear-gradient(135deg, rgba(19, 27, 46, 0.9), rgba(26, 36, 64, 0.8));
-  border: 1px solid rgba(79, 140, 255, 0.25);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+/* Accesso */
+body:has(.login-screen:not(.hidden)) :is(.app-header,main,.app-footer) {display:none}
+body:has(.login-screen:not(.hidden)) {padding:0}
+.login-screen {min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));background:radial-gradient(ellipse at 33% 55%,#143439,transparent 58%)}
+.entry {display:grid;grid-template-columns:1.16fr 1fr;width:min(100%,974px);border:1px solid #354555;border-radius:28px;overflow:hidden;background:var(--card);box-shadow:0 40px 90px #0005}
+.entry-cover {background:linear-gradient(180deg,#0e1c2e 28%,#0e1c2eaa 50%,transparent 73%),url("/img/track.svg?v=102") 65% bottom/100% auto no-repeat,#102032;padding:40px 42px 260px}
+.entry-cover h1 {margin:36px 0 16px;font-size:clamp(40px,4.7vw,62px);line-height:1.02}
+.entry-cover em {color:var(--green);font-style:normal}
+#login-sub {max-width:34ch;line-height:1.6;color:#d4e4ee;font-size:16px}
+.login-box {padding:clamp(24px,4vw,54px);align-self:center}
+.login-box h2 {font-size:29px;letter-spacing:-.05em}
+.login-box p {margin-top:8px;color:var(--text-dim)}
+.login-box label {display:block;margin:24px 0 7px;font-size:14px;font-weight:600}
+.login-box input,#goal-date {width:100%;border:1px solid #374758;border-radius:12px;padding:13px;font-size:16px;background:#0d1621;color:var(--text)}
+.pass-field {position:relative}
+#login-password {padding-right:92px}
+#reveal {position:absolute;inset:0 0 0 auto;padding-inline:14px;color:var(--green);font-size:13px}
+.login-box .btn {margin-top:24px;min-height:50px;font-size:16px}
+.login-box .login-note {margin-top:18px;display:flex;gap:8px;font-size:13px}
+.login-note .glyph {width:16px}
+.login-box .login-err {color:var(--red)}
+.login-box .login-err.amber {color:var(--amber)}
+/* Allenamento, fastidi, conversazione */
+#day-plan,#table-container,#tab-workout > .step-card:last-child {grid-column:1/-1}
+#table-container:has(.hidden) {display:none}
+#tab-workout h3 {color:#b4c8dd}
+#tab-workout .btn-danger {background:none;border:1px solid #ff909744;font-size:13px}
+#tab-workout .step-head {margin-bottom:10px}
+.seg-btn.sel,.day-btn.sel,.bubble.user {color:#0a1a22;background:var(--green);border-color:var(--green)}
+.seg-btn,.day-btn {min-height:42px}
+#table-duration {display:grid;grid-template-columns:1fr 1fr}
+#table-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#table-days .day-btn {min-width:0;padding:4px 1px}
+#goal-date {margin-top:7px;min-width:0}
+.threshold-grid {margin-top:16px}
+#tab-workout .th-lab {font-size:11px}
+input[type=text],textarea {font-size:16px}
+#workout-request {margin-top:14px}
+#tab-injuries .body-card {padding:18px}
+.body-card .body-card-icon {font-size:17px;font-weight:700;color:var(--card-accent);filter:none}
+.body-card-txt b {font-size:16px}
+.body-card-txt small {font-size:13px;margin-top:6px}
+#tab-chat {max-width:820px;width:100%;margin:auto}
+.coach-panel {display:flex;flex-direction:column;min-height:clamp(340px,65dvh,700px)}
+#prompts {text-align:center;margin:auto;padding-block:16px}
+#prompts>.glyph {width:42px;height:42px;color:var(--green);margin-bottom:12px}
+#prompts h2 {margin-bottom:20px;font-size:clamp(22px,3vw,30px)}
+#prompts button {display:block;border:1px solid #344456;background:#192739;padding:12px 16px;border-radius:14px;margin:9px auto;width:100%;font-size:14px}
+.coach-panel:has(.bubble) #prompts {display:none}
+.chat-log {overflow-y:auto;max-height:56dvh;overscroll-behavior:contain}
+.chat-input-row {position:static;background:none;margin-top:auto;padding-bottom:0}
+.chat-input-row input {min-width:0}
+.bubble {font-size:15px;line-height:1.6}
+.app-footer {text-align:center;color:var(--text-dim);border-top:1px solid var(--border);padding:16px 0;font-size:12px}
+.footer-link {padding:10px;color:var(--text-dim);font-size:13px}
+.footer-link.danger {color:var(--red)}
+.creator-sign {margin-top:10px}
+.creator-sign a {color:inherit}
+.modal-box {overflow-wrap:anywhere}
+.modal-box h3 {margin-top:0}
+.modal-actions,.btn-row,.act-row,.tbl-row {flex-wrap:wrap}
+.modal .btn {min-width:min(110px,100%);height:auto}
+.injury-item .inf,.tbl-info,.btn-row>* {min-width:0}
+.morning-check-card .glyph {color:var(--green)}
+.action-box {display:flex;gap:10px;align-items:flex-start;color:#bdeddc;border-top:1px solid #ffffff20;margin-top:15px;padding-top:15px;font-size:14px}
+.acwr-values dd {font-size:17px}
+#recent .act-row {gap:8px;font-size:14px}
+#recent small {font-size:13px;color:var(--text-dim)}
+#recent .tag {white-space:normal}
+@media(min-width:860px) {
+  :root {--nav-h:0px}
+  .bottom-nav {position:static;gap:4px;height:auto;padding:0;background:none;border:0}
+  .nav-btn {flex:auto;flex-direction:row;gap:8px;padding:12px 16px;font-size:14px}
+  .nav-btn .glyph {width:19px}
+  #tab-readiness.active {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #tab-workout.active {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics-grid,.body-cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .karvonen-zones-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .k-zone-item {padding:8px}
+  .post-run-grid {grid-template-columns:repeat(4,1fr)}
+  .toast {bottom:28px}
 }
-.action-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(34, 197, 94, 0.08);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-top: 10px;
+@media(max-width:859px) {
+  .app-header {backdrop-filter:none;background:#0b131e}
+  .entry {max-width:480px;grid-template-columns:minmax(0,1fr);border-radius:22px}
+  .entry-cover {padding:23px 26px 52px;background:linear-gradient(90deg,#102032f5 12%,#102032a6 56%,transparent),url("/img/track.svg?v=102") center 66%/cover}
+  .entry-cover h1 {margin:24px 0 0;font-size:42px;text-shadow:0 2px 6px #00172160}
+  #login-sub {display:none}
+  .login-box {padding:26px}
+  .header-brand {width:129px}
+  .login-box label {margin-top:16px}
+  .metrics-context>div {display:block;padding-left:9px}
+  .metrics-context>div:first-child {padding-left:0}
+  .readiness-gauge {width:36%}
+  .readiness-overview {gap:6%}
 }
-.action-box[hidden] { display: none; }
-.action-ico { font-size: 18px; }
-.action-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: #86efac;
-  line-height: 1.4;
+@media(max-width:540px) {
+  :root {--radius:17px}
+  .app-header {padding-block:calc(var(--safe-top) + 6px) 6px}
+  .account-info {font-size:13px}
+  .wide {display:none}
+  #garmin-data-date {font-size:12px;margin-top:4px}
+  .readiness-refresh {font-size:13px;padding:10px;gap:5px}
+  .readiness-caption {font-size:10px;letter-spacing:.075em}
+  .readiness-garmin-score,.readiness-method {font-size:12px}
+  .readiness-meta dt,.metrics-context dt,.acwr-values dt {font-size:11px}
+  .readiness-meta dd,.metrics-context dd,.acwr-values dd {font-size:15px}
+  .metrics-context,.acwr-values {gap:5px}
+  .metrics-context dt,.acwr-values dt {line-height:1.35;min-height:2.7em}
+  .mt-name {font-size:13px;gap:6px}
+  .mt-name .glyph {width:17px}
+  .mt-detail {font-size:12px}
+  .wds-item b {font-size:16px}
+  .session-actions .btn {font-size:13px;padding:10px 8px}
+  .threshold-grid {grid-template-columns:1fr 1fr}
+  .tbl-date {width:54px}
+  .body-cards {grid-template-columns:1fr}
+  #tab-injuries .body-card {flex-direction:row;align-items:center;gap:14px}
+  .body-card-txt {flex:1}
+  .legend {gap:6px}
+  #chat-input {width:0}
+  #tab-chat .bubble {max-width:94%}
+  .coach-panel {padding:12px}
+}
+@media(max-width:370px) {
+  .readiness-overview {gap:12px}
+  .readiness-gauge {width:35%}
+  .readiness-meta {gap:6px}
+  .readiness-meta dd {font-size:14px}
+  #readiness-ring-verdict {font-size:20px}
+  .metric-tile {padding:11px}
+  .session-actions .btn {width:100%}
+  #table-days .day-btn {font-size:11px}
+  .entry-cover h1 {font-size:35px}
+  .login-box {padding:20px}
+}
+@media(hover:hover) {
+  .btn:not(:disabled):hover,.nav-btn:hover,.footer-link:hover,#prompts button:hover {filter:brightness(1.13)}
+  #prompts button:hover,.nav-btn:not(.active):hover {background:#223349}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
 }
